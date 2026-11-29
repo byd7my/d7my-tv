@@ -3205,10 +3205,10 @@ index 0000000..404e926
 +}
 diff --git a/apps/web/src/_ios-nav.scss b/apps/web/src/_ios-nav.scss
 new file mode 100644
-index 0000000..c98cc1b
+index 0000000..f14f48d
 --- /dev/null
 +++ b/apps/web/src/_ios-nav.scss
-@@ -0,0 +1,126 @@
+@@ -0,0 +1,134 @@
 +// Phone design tokens and the smart bottom navigation (see app/ios/ios-smart-nav.ts).
 +//
 +// Tokens are CSS custom properties so the rules below (and new components) share one scale.
@@ -3334,6 +3334,14 @@ index 0000000..c98cc1b
 +            transform: none !important;
 +        }
 +    }
++}
++
++// The system tab bar replaces the HTML rail. The rail's host element is still `position: fixed` over the
++// bottom of the page (its links are clicked from code), so it must not take touches either: it sat on
++// top of the lowest rows of long pages (Settings, rails) and swallowed taps meant for them.
++html.d7t-ios.d7t-native-tabs app-workspace-shell-rail,
++html.d7t-ios.d7t-native-tabs app-workspace-shell-rail * {
++    pointer-events: none !important;
 +}
 diff --git a/apps/web/src/_ios-polish.scss b/apps/web/src/_ios-polish.scss
 new file mode 100644
@@ -13128,10 +13136,10 @@ index 7a20f8f..7f25f31 100644
          // explicit .light-theme selector for their light-mode overrides.
 diff --git a/apps/web/src/app/settings/ios-settings-index.component.ts b/apps/web/src/app/settings/ios-settings-index.component.ts
 new file mode 100644
-index 0000000..9d4312b
+index 0000000..0f81f3e
 --- /dev/null
 +++ b/apps/web/src/app/settings/ios-settings-index.component.ts
-@@ -0,0 +1,278 @@
+@@ -0,0 +1,291 @@
 +import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 +import { Router } from '@angular/router';
 +import { PlaylistContextFacade } from '@iptvnator/playlist/shared/util';
@@ -13189,21 +13197,21 @@ index 0000000..9d4312b
 +
 +            <h2 class="ios-index__group">PLAYBACK</h2>
 +            <div class="ios-index__list" data-test-id="ios-settings-playback">
-+                <button type="button" class="ios-index__row" (click)="open.emit('playback')">
++                <button type="button" class="ios-index__row" (click)="go('playback')">
 +                    <span class="ios-index__name">
 +                        <span class="ios-index__label">Audio from another channel</span>
 +                        <span class="ios-index__sub">Default sync mode</span>
 +                    </span>
 +                    <span class="ios-index__chevron"></span>
 +                </button>
-+                <button type="button" class="ios-index__row" (click)="open.emit('playback')">
++                <button type="button" class="ios-index__row" (click)="go('playback')">
 +                    <span class="ios-index__name">
 +                        <span class="ios-index__label">Match-clock regions</span>
 +                        <span class="ios-index__sub">Saved per pair</span>
 +                    </span>
 +                    <span class="ios-index__chevron"></span>
 +                </button>
-+                <button type="button" class="ios-index__row" (click)="open.emit('playback')">
++                <button type="button" class="ios-index__row" (click)="go('playback')">
 +                    <span class="ios-index__name"><span class="ios-index__label">Player engine</span></span>
 +                    <span class="ios-index__value">mpv</span>
 +                    <span class="ios-index__chevron"></span>
@@ -13212,7 +13220,7 @@ index 0000000..9d4312b
 +
 +            <h2 class="ios-index__group">CONTENT</h2>
 +            <div class="ios-index__list" data-test-id="ios-settings-content">
-+                <button type="button" class="ios-index__row" (click)="open.emit('general')">
++                <button type="button" class="ios-index__row" (click)="go('general')">
 +                    <span class="ios-index__name"><span class="ios-index__label">Language</span></span>
 +                    <span class="ios-index__value">{{ languageName() }}</span>
 +                    <span class="ios-index__chevron"></span>
@@ -13229,7 +13237,7 @@ index 0000000..9d4312b
 +                            type="button"
 +                            class="ios-index__row"
 +                            [attr.data-test-id]="'ios-settings-open-' + section.id"
-+                            (click)="open.emit(section.id)"
++                            (click)="go(section.id)"
 +                        >
 +                            <span class="ios-index__name">
 +                                <span class="ios-index__label">{{ section.label | translate }}</span>
@@ -13396,6 +13404,19 @@ index 0000000..9d4312b
 +            ko: '한국어',
 +        };
 +        return names[lang.split('-')[0]] ?? lang;
++    }
++
++    /**
++     * A row opens its section page. Navigates directly (like the Source rows do) and reports a failed
++     * navigation instead of leaving the row silently dead.
++     */
++    go(sectionId: string): void {
++        this.router
++            .navigate(['/workspace', 'settings', sectionId])
++            .then((ok) => {
++                if (!ok) console.warn('[settings] navigation to', sectionId, 'was cancelled');
++            })
++            .catch((error) => console.error('[settings] navigation to', sectionId, 'failed', error));
 +    }
 +
 +    openSource(id: string): void {
