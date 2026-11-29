@@ -3203,6 +3203,138 @@ index 0000000..404e926
 +        color: #ff453a !important;
 +    }
 +}
+diff --git a/apps/web/src/_ios-nav.scss b/apps/web/src/_ios-nav.scss
+new file mode 100644
+index 0000000..c98cc1b
+--- /dev/null
++++ b/apps/web/src/_ios-nav.scss
+@@ -0,0 +1,126 @@
++// Phone design tokens and the smart bottom navigation (see app/ios/ios-smart-nav.ts).
++//
++// Tokens are CSS custom properties so the rules below (and new components) share one scale.
++// They sit on <html> under the phone query and are not applied to the desktop layout.
++
++@media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
++    html.d7t-ios {
++        // Spacing (4 pt grid)
++        --d7t-space-1: 4px;
++        --d7t-space-2: 8px;
++        --d7t-space-3: 12px;
++        --d7t-space-4: 16px;
++        --d7t-space-5: 20px;
++        --d7t-space-6: 28px;
++        // Page margin used by rails, headings and cards
++        --d7t-gutter: 18px;
++        // Radii
++        --d7t-radius-card: 14px;
++        --d7t-radius-hero: 28px;
++        --d7t-radius-sheet: 28px;
++        --d7t-radius-pill: 999px;
++        // Surfaces
++        --d7t-bg: #000;
++        --d7t-surface: #17171c;
++        --d7t-surface-raised: #1f1f26;
++        --d7t-glass: rgba(44, 44, 50, 0.58);
++        --d7t-glass-line: rgba(255, 255, 255, 0.14);
++        --d7t-text: #fff;
++        --d7t-text-2: rgba(235, 235, 245, 0.62);
++        --d7t-accent: #0a84ff;
++        // Motion
++        --d7t-ease: cubic-bezier(0.22, 1, 0.36, 1);
++        --d7t-dur-fast: 160ms;
++        --d7t-dur: 280ms;
++        // Icon sizes
++        --d7t-icon: 24px;
++        --d7t-hit: 44px;
++    }
++
++    // ── Full bar folds away (web rail). The native bar is hidden through `tabs.state`. ──────────────
++    html.d7t-ios.d7t-nav-compact:not(.d7t-native-tabs) .app-rail {
++        transform: translate3d(0, calc(100% + 40px), 0) !important;
++        opacity: 0 !important;
++        pointer-events: none !important;
++    }
++
++    html.d7t-ios:not(.d7t-native-tabs) .app-rail {
++        transition:
++            transform var(--d7t-dur) var(--d7t-ease),
++            opacity var(--d7t-dur-fast) ease-out;
++    }
++
++    // ── The compact form: the tab you are on, and Search ────────────────────────────────────────────
++    .d7t-cnav {
++        position: fixed;
++        left: 0;
++        right: 0;
++        bottom: max(calc(env(safe-area-inset-bottom, 0px) - 6px), 12px);
++        z-index: 9000;
++        display: flex;
++        justify-content: space-between;
++        padding: 0 25px;
++        pointer-events: none;
++    }
++
++    .d7t-cnav__btn {
++        appearance: none;
++        display: grid;
++        place-items: center;
++        width: 52px;
++        height: 52px;
++        margin: 0;
++        padding: 0;
++        border: 0.5px solid var(--d7t-glass-line);
++        border-radius: 50%;
++        background: var(--d7t-glass);
++        -webkit-backdrop-filter: blur(28px) saturate(1.8);
++        backdrop-filter: blur(28px) saturate(1.8);
++        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
++        color: #fff;
++        -webkit-tap-highlight-color: transparent;
++        touch-action: manipulation;
++        opacity: 0;
++        transform: translate3d(0, 24px, 0) scale(0.7);
++        transition:
++            opacity var(--d7t-dur-fast) ease-out,
++            transform var(--d7t-dur) var(--d7t-ease);
++    }
++
++    .d7t-cnav__btn[hidden] {
++        display: none;
++    }
++
++    // The search button follows a beat behind, so the pair settles rather than pops.
++    .d7t-cnav__search {
++        transition-delay: 30ms;
++    }
++
++    .d7t-cnav.is-visible .d7t-cnav__btn {
++        opacity: 1;
++        transform: none;
++        pointer-events: auto;
++    }
++
++    .d7t-cnav__btn:active {
++        transform: scale(0.92) !important;
++        transition-duration: 80ms;
++    }
++
++    .d7t-cnav__btn svg {
++        width: var(--d7t-icon);
++        height: var(--d7t-icon);
++    }
++
++    @media (prefers-reduced-motion: reduce) {
++        .d7t-cnav__btn,
++        html.d7t-ios:not(.d7t-native-tabs) .app-rail {
++            transition: opacity 1ms !important;
++            transform: none;
++        }
++
++        html.d7t-ios.d7t-nav-compact:not(.d7t-native-tabs) .app-rail {
++            transform: none !important;
++        }
++    }
++}
 diff --git a/apps/web/src/_ios-polish.scss b/apps/web/src/_ios-polish.scss
 new file mode 100644
 index 0000000..e0df900
@@ -9139,10 +9271,10 @@ index 0000000..e1d09bc
 +}
 diff --git a/apps/web/src/app/ios/ios-native-tabs.ts b/apps/web/src/app/ios/ios-native-tabs.ts
 new file mode 100644
-index 0000000..a114c70
+index 0000000..0603b6a
 --- /dev/null
 +++ b/apps/web/src/app/ios/ios-native-tabs.ts
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,130 @@
 +import { getD7tNative } from './ios-bridge';
 +
 +/**
@@ -9221,9 +9353,11 @@ index 0000000..a114c70
 +            'd7t-home',
 +            /\/dashboard\/?$/.test(path) && !hasPlayer && !hidden
 +        );
++        // Scrolling down folds the bar away (see ios-smart-nav.ts); the page shows its compact form.
++        const compact = html.classList.contains('d7t-nav-compact');
 +        send({
 +            active,
-+            hidden: hidden || overlayOpen,
++            hidden: hidden || overlayOpen || compact,
 +            tabs,
 +            more,
 +        });
@@ -9350,6 +9484,178 @@ index 0000000..6dd5c4b
 +    void info.transition.finished.finally(() => {
 +        delete html.dataset['d7tNav'];
 +    });
++}
+diff --git a/apps/web/src/app/ios/ios-smart-nav.ts b/apps/web/src/app/ios/ios-smart-nav.ts
+new file mode 100644
+index 0000000..b5e856a
+--- /dev/null
++++ b/apps/web/src/app/ios/ios-smart-nav.ts
+@@ -0,0 +1,166 @@
++import { getD7tNative } from './ios-bridge';
++
++/**
++ * Smart bottom navigation (phone app).
++ *
++ * Resting at the top, the full tab bar is on screen. Scrolling down through a page folds it away and
++ * leaves two small glass buttons: the tab you are on (tap it to bring the bar back) and Search.
++ * Scrolling up brings the bar back at once, without waiting for the top of the page.
++ *
++ * It follows the real scroll movement (direction + distance), not timers:
++ *  - down further than COLLAPSE_AFTER px collapses, up further than EXPAND_AFTER px expands;
++ *  - the distance counts from the last change of direction, so a small wobble never toggles it;
++ *  - the top of any page always shows the full bar;
++ *  - horizontal scrolling (carousels) never changes the scrollTop of anything, so it is ignored;
++ *  - a new route starts expanded.
++ *
++ * The state is the `d7t-nav-compact` class on <html>. The stylesheet slides the web rail away with it,
++ * the native tab bar is hidden through `tabs.state` (see ios-native-tabs.ts), and the two buttons here
++ * are the compact form.
++ */
++const COLLAPSE_AFTER = 36;
++const EXPAND_AFTER = 14;
++const TOP_ZONE = 12;
++const MIN_OFFSET_TO_COLLAPSE = 72;
++const HOLD_AFTER_TAP_MS = 700;
++
++const TAB_LINKS: Record<string, string> = {
++    home: '/dashboard',
++    movies: '/vod',
++    series: '/series',
++    live: '/live',
++    search: '/search',
++};
++
++const svg = (inner: string) =>
++    `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
++
++const ICONS: Record<string, string> = {
++    home: svg('<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" fill="currentColor"/>'),
++    movies: svg('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/>'),
++    series: svg('<rect x="3" y="5" width="18" height="12" rx="2.5" fill="currentColor"/><path d="M9 20.5h6"/>'),
++    live: svg('<circle cx="12" cy="11" r="1.8" fill="currentColor"/><path d="M8.2 7.2a5.4 5.4 0 0 0 0 7.6M15.8 7.2a5.4 5.4 0 0 1 0 7.6M5.4 4.6a9.4 9.4 0 0 0 0 12.8M18.6 4.6a9.4 9.4 0 0 1 0 12.8M12 13.5V21"/>'),
++    search: svg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>'),
++};
++
++const LABELS: Record<string, string> = {
++    home: 'Home',
++    movies: 'Movies',
++    series: 'Series',
++    live: 'Live TV',
++    search: 'Search',
++};
++
++export function installIosSmartNav(): void {
++    if (!getD7tNative()) return;
++    const html = document.documentElement;
++
++    // ── The compact form: current tab + Search ─────────────────────────────────────────────────
++    const host = document.createElement('div');
++    host.className = 'd7t-cnav';
++    host.innerHTML =
++        '<button type="button" class="d7t-cnav__btn d7t-cnav__tab" data-test-id="cnav-tab"></button>' +
++        `<button type="button" class="d7t-cnav__btn d7t-cnav__search" data-test-id="cnav-search" aria-label="Search">${ICONS['search']}</button>`;
++    document.body.appendChild(host);
++    const tabBtn = host.querySelector<HTMLButtonElement>('.d7t-cnav__tab')!;
++    const searchBtn = host.querySelector<HTMLButtonElement>('.d7t-cnav__search')!;
++
++    const activeTab = (): string => {
++        for (const [id, suffix] of Object.entries(TAB_LINKS)) {
++            const link = document.querySelector(`.app-rail a.nav-item[href$="${suffix}"]`);
++            if (link?.classList.contains('is-active') || link?.classList.contains('active')) {
++                return id;
++            }
++        }
++        return 'none';
++    };
++
++    let shownTab = '';
++    const render = () => {
++        const tab = activeTab();
++        const blocked =
++            html.classList.contains('d7t-has-fullscreen') ||
++            !!document.querySelector(
++                '.d7t-fullscreen, .mat-mdc-dialog-container, .mat-bottom-sheet-container, app-ios-category-sheet, app-audio-sync-window, .d7m-sheet'
++            );
++        const visible = html.classList.contains('d7t-nav-compact') && tab !== 'none' && !blocked;
++        host.classList.toggle('is-visible', visible);
++        host.toggleAttribute('inert', !visible);
++        if (tab !== shownTab && tab !== 'none') {
++            shownTab = tab;
++            tabBtn.innerHTML = ICONS[tab] ?? '';
++            tabBtn.setAttribute('aria-label', `${LABELS[tab] ?? ''}: show navigation`);
++        }
++        searchBtn.hidden = tab === 'search';
++    };
++
++    // ── Scroll tracking ────────────────────────────────────────────────────────────────────────
++    const lastTop = new WeakMap<object, number>();
++    let travel = 0; // signed distance since the last change of direction
++    let holdUntil = 0;
++
++    const setCompact = (compact: boolean) => {
++        if (html.classList.contains('d7t-nav-compact') === compact) return;
++        html.classList.toggle('d7t-nav-compact', compact);
++        render();
++    };
++
++    document.addEventListener(
++        'scroll',
++        (event) => {
++            const target = event.target as Document | Element;
++            const el = (target === document ? document.scrollingElement : target) as Element | null;
++            if (!el) return;
++            const top = el.scrollTop;
++            const prev = lastTop.get(el);
++            lastTop.set(el, top);
++            if (prev === undefined) return;
++            const dy = top - prev;
++            // Sideways scrolling leaves scrollTop alone; a jump that large is a page reset, not a finger.
++            if (dy === 0 || Math.abs(dy) > 600) return;
++            // Only real page scrollers count (a carousel or a small inner list has little vertical room).
++            if (el.scrollHeight - el.clientHeight < 80) return;
++
++            if (top <= TOP_ZONE) {
++                travel = 0;
++                setCompact(false);
++                return;
++            }
++            if (Math.sign(dy) !== Math.sign(travel)) travel = 0;
++            travel += dy;
++
++            if (travel > COLLAPSE_AFTER && top > MIN_OFFSET_TO_COLLAPSE && Date.now() > holdUntil) {
++                setCompact(true);
++            } else if (travel < -EXPAND_AFTER) {
++                setCompact(false);
++            }
++        },
++        { capture: true, passive: true }
++    );
++
++    // A new page starts with the full bar.
++    let path = location.pathname;
++    window.setInterval(() => {
++        if (location.pathname !== path) {
++            path = location.pathname;
++            travel = 0;
++            setCompact(false);
++        }
++        render();
++    }, 200);
++
++    // ── The two buttons ────────────────────────────────────────────────────────────────────────
++    tabBtn.addEventListener('click', () => {
++        holdUntil = Date.now() + HOLD_AFTER_TAP_MS;
++        travel = 0;
++        setCompact(false);
++    });
++    searchBtn.addEventListener('click', () => {
++        document
++            .querySelector<HTMLElement>(`.app-rail a.nav-item[href$="${TAB_LINKS['search']}"]`)
++            ?.click();
++    });
++
++    new MutationObserver(render).observe(html, { attributes: true, attributeFilter: ['class'] });
++    render();
 +}
 diff --git a/apps/web/src/app/ios/ios-touch.ts b/apps/web/src/app/ios/ios-touch.ts
 new file mode 100644
@@ -13689,10 +13995,10 @@ index 4314d5c..06063d8 100644
              http-equiv="Content-Security-Policy"
              content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src https://www.youtube-nocookie.com; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' http: https: file: data: blob:; font-src 'self' data:; media-src 'self' http: https: file: data: blob:; connect-src 'self' http: https: ws: wss: blob: data:; worker-src 'self' blob:"
 diff --git a/apps/web/src/main.ts b/apps/web/src/main.ts
-index 4802425..0783467 100644
+index 4802425..9efc258 100644
 --- a/apps/web/src/main.ts
 +++ b/apps/web/src/main.ts
-@@ -5,6 +5,18 @@ import { AppComponent } from './app/app.component';
+@@ -5,6 +5,20 @@ import { AppComponent } from './app/app.component';
  import { appConfig, getInitialLanguage } from './app/app.config';
  import { prepareSourceConnection } from '@iptvnator/services/source-sync/connection';
  import { preparePlayerLoading } from './player-loading-rollback';
@@ -13701,6 +14007,7 @@ index 4802425..0783467 100644
 +import { installIosNativeTabs } from './app/ios/ios-native-tabs';
 +import { installIosLongPress } from './app/ios/ios-touch';
 +import { installIosFeel } from './app/ios/ios-feel';
++import { installIosSmartNav } from './app/ios/ios-smart-nav';
 +
 +// iPhone app only: real mpv players behind the page (no-op everywhere else).
 +installIosMpvHost();
@@ -13708,14 +14015,15 @@ index 4802425..0783467 100644
 +installIosNativeTabs();
 +installIosLongPress();
 +installIosFeel();
++installIosSmartNav();
  
  const restoredHref = resolveRestoredRendererRoute(
      window.location.href,
 diff --git a/apps/web/src/styles.scss b/apps/web/src/styles.scss
-index bc885dd..de3681d 100644
+index bc885dd..aa2329a 100644
 --- a/apps/web/src/styles.scss
 +++ b/apps/web/src/styles.scss
-@@ -5,6 +5,10 @@
+@@ -5,6 +5,11 @@
  @use './settings-theme';
  @use './glass-theme';
  @use './cover-size';
@@ -13723,10 +14031,11 @@ index bc885dd..de3681d 100644
 +@use './ios-lume';
 +@use './ios-mock';
 +@use './ios-polish';
++@use './ios-nav';
  
  // ─── Tailwind CSS ─────────────────────────────────────────────────────────────
  // Preflight is disabled in tailwind.config.js to avoid conflicts with
-@@ -342,3 +346,4 @@ body.dark-theme {
+@@ -342,3 +347,4 @@ body.dark-theme {
  .channel-scroll-focus:focus-visible {
      @include focus-ring.focus-ring-declarations($offset: -2px);
  }
@@ -20204,7 +20513,7 @@ index 4171992..d654125 100644
      readonly remainingLabel?: DashboardRemainingLabel | null;
      readonly testId: string;
 diff --git a/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.html b/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.html
-index 0d6bdad..55d5511 100644
+index 0d6bdad..17ebef4 100644
 --- a/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.html
 +++ b/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.html
 @@ -8,6 +8,16 @@
@@ -20224,58 +20533,55 @@ index 0d6bdad..55d5511 100644
      @if (data.playlistsLoaded() && !hasPlaylists()) {
          <app-empty-state
              [type]="'welcome-dashboard'"
-@@ -40,8 +50,33 @@
+@@ -47,7 +57,11 @@
+             liveFavoriteCardsEnriched().length > 0
+         ) {
+             <lib-dashboard-rail
+-                [label]="liveRailTitleKeyForSource('favorites') | translate"
++                [label]="
++                    isIosApp
++                        ? 'Favorite Channels'
++                        : (liveRailTitleKeyForSource('favorites') | translate)
++                "
+                 [items]="liveFavoriteCardsEnriched()"
+                 [totalCount]="data.globalFavoriteLiveItems().length"
+                 [seeAllLink]="['/workspace/global-favorites']"
+@@ -65,7 +79,34 @@
              />
          }
  
-+        <!-- iPhone app: "Top 10 This Week" (TMDB). Alone when there is nothing to continue; under Continue Watching otherwise. -->
-+        @if (isIosApp && iosTop().length >= 5) {
-+            <section class="ios-top" data-test-id="ios-home-top-ten">
-+                <h2 class="ios-top__title">Top 10 This Week</h2>
-+                <div class="ios-top__track">
-+                    @for (entry of iosTop(); track entry.tmdbId) {
-+                        <button
-+                            type="button"
-+                            class="ios-top__item"
-+                            (click)="openTitle(entry.title)"
-+                        >
-+                            <span class="ios-top__rank">{{ $index + 1 }}</span>
-+                            <span class="ios-top__poster">
-+                                @if (entry.posterUrl; as src) {
-+                                    <img [src]="src" alt="" loading="lazy" />
-+                                }
-+                                <span class="ios-top__name">{{ entry.title }}</span>
-+                            </span>
-+                        </button>
++        <!-- iPhone app: this week's trending shows and movies (TMDB), numbered like the design. -->
++        @if (isIosApp && iosTrendingSeries().length >= 5) {
++            <ng-container
++                *ngTemplateOutlet="
++                    trendRail;
++                    context: {
++                        title: 'Trending Series',
++                        testId: 'ios-home-trending-series',
++                        entries: iosTrendingSeries(),
 +                    }
-+                </div>
-+            </section>
++                "
++            />
++        }
++        @if (isIosApp && iosTrendingMovies().length >= 5) {
++            <ng-container
++                *ngTemplateOutlet="
++                    trendRail;
++                    context: {
++                        title: 'Trending Movies',
++                        testId: 'ios-home-trending-movies',
++                        entries: iosTrendingMovies(),
++                    }
++                "
++            />
 +        }
 +
-         <!-- Live favorites: no fallback. Recently watched live gets its own rail. -->
-         @if (
-+            !isIosApp &&
-             dashboardRails().liveFavorites &&
-             !showLiveFavoritesSkeleton() &&
-             liveFavoriteCardsEnriched().length > 0
-@@ -58,7 +93,7 @@
-                     liveEpg.setVisibleCards('favorites', $event)
-                 "
-             />
--        } @else if (railSkeletons.liveFavorites()) {
-+        } @else if (!isIosApp && railSkeletons.liveFavorites()) {
-             <lib-dashboard-rail-skeleton
-                 layout="channel"
-                 testId="dashboard-live-favorites-rail-skeleton"
-@@ -66,6 +101,7 @@
-         }
- 
          @if (
 +            !isIosApp &&
              dashboardRails().recentlyWatchedLive &&
              recentLiveCardsEnriched().length > 0
          ) {
-@@ -110,7 +146,11 @@
+@@ -110,7 +151,11 @@
          }
  
          <!-- Sources rail -->
@@ -20288,7 +20594,7 @@ index 0d6bdad..55d5511 100644
              <lib-dashboard-rail
                  [label]="'WORKSPACE.DASHBOARD.RECENT_SOURCES' | translate"
                  [items]="sourceCards()"
-@@ -121,7 +161,7 @@
+@@ -121,7 +166,7 @@
                  [reserveMetaLine]="true"
                  (actionSelected)="onSourceActionSelected($event)"
              />
@@ -20297,7 +20603,7 @@ index 0d6bdad..55d5511 100644
              <lib-dashboard-rail-skeleton
                  aspectRatio="16 / 9"
                  testId="dashboard-recent-sources-rail-skeleton"
-@@ -180,5 +220,21 @@
+@@ -180,5 +225,40 @@
                  testId="dashboard-tmdb-trending-rail-skeleton"
              />
          }
@@ -20319,11 +20625,30 @@ index 0d6bdad..55d5511 100644
 +        </div>
      }
  </section>
++
++<ng-template #trendRail let-title="title" let-testId="testId" let-entries="entries">
++    <section class="ios-top" [attr.data-test-id]="testId">
++        <h2 class="ios-top__title">{{ title }}</h2>
++        <div class="ios-top__track">
++            @for (entry of entries; track entry.id) {
++                <button type="button" class="ios-top__item" (click)="openTitle(entry.title)">
++                    <span class="ios-top__rank">{{ $index + 1 }}</span>
++                    <span class="ios-top__poster">
++                        @if (entry.posterUrl; as src) {
++                            <img [src]="src" alt="" loading="lazy" />
++                        }
++                        <span class="ios-top__name">{{ entry.title }}</span>
++                    </span>
++                </button>
++            }
++        </div>
++    </section>
++</ng-template>
 diff --git a/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.scss b/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.scss
-index df193cc..b7299aa 100644
+index df193cc..3876160 100644
 --- a/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.scss
 +++ b/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.scss
-@@ -57,3 +57,155 @@
+@@ -57,3 +57,156 @@
          gap: 24px;
      }
  }
@@ -20398,6 +20723,7 @@ index df193cc..b7299aa 100644
 +
 +    &__title {
 +        margin: 0 0 10px;
++        padding-inline: 4px;
 +        font-size: 22px;
 +        font-weight: 800;
 +        letter-spacing: -0.01em;
@@ -20480,10 +20806,14 @@ index df193cc..b7299aa 100644
 +    }
 +}
 diff --git a/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.ts b/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.ts
-index 9eca42f..8a065d7 100644
+index 9eca42f..e106b31 100644
 --- a/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.ts
 +++ b/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.ts
-@@ -4,6 +4,7 @@ import {
+@@ -1,9 +1,11 @@
++import { NgTemplateOutlet } from '@angular/common';
+ import {
+     ChangeDetectionStrategy,
+     Component,
      computed,
      effect,
      inject,
@@ -20491,17 +20821,37 @@ index 9eca42f..8a065d7 100644
      untracked,
  } from '@angular/core';
  import {
-@@ -35,7 +36,9 @@ import {
+@@ -35,7 +37,11 @@ import {
      PlaylistDeleteActionService,
      RuntimeCapabilitiesService,
      SettingsStore,
++    TmdbApiService,
 +    TmdbEnrichmentService,
++    TmdbRuntimeService,
      injectTranslationTick,
-+    type TmdbHeroEntry,
++    tmdbPosterUrl,
  } from '@iptvnator/services';
  import {
      DashboardDataService,
-@@ -111,6 +114,16 @@ import type {
+@@ -89,9 +95,17 @@ import type {
+     DashboardSourceActionId,
+ } from './dashboard-rail.utils';
+ 
++/** One poster in an iPhone Home trending rail. */
++interface IosTrendEntry {
++    readonly id: number;
++    readonly title: string;
++    readonly posterUrl: string | null;
++}
++
+ @Component({
+     selector: 'lib-workspace-dashboard-rails',
+     imports: [
++        NgTemplateOutlet,
+         DashboardHeroComponent,
+         DashboardRailComponent,
+         DashboardRailSkeletonComponent,
+@@ -111,6 +125,16 @@ import type {
      ],
  })
  export class WorkspaceDashboardRailsComponent {
@@ -20518,7 +20868,7 @@ index 9eca42f..8a065d7 100644
      readonly data = inject(DashboardDataService);
      /** One facade for both live-EPG sources: uploaded XMLTV and the portal. */
      readonly liveEpg = inject(DashboardLiveEpgPresenter);
-@@ -126,6 +139,24 @@ export class WorkspaceDashboardRailsComponent {
+@@ -126,6 +150,53 @@ export class WorkspaceDashboardRailsComponent {
      private readonly translate = inject(TranslateService);
      private readonly languageTick = injectTranslationTick();
      private readonly shellActions = inject(WORKSPACE_SHELL_ACTIONS);
@@ -20527,8 +20877,37 @@ index 9eca42f..8a065d7 100644
 +        .d7tNative;
 +
 +    private readonly tmdbEnrichment = inject(TmdbEnrichmentService);
-+    /** iPhone Home: this week's TMDB trending, shown as "Top 10" when there is nothing to continue. */
-+    protected readonly iosTop = signal<readonly TmdbHeroEntry[]>([]);
++    private readonly tmdbApi = inject(TmdbApiService);
++    private readonly tmdbRuntime = inject(TmdbRuntimeService);
++    /** iPhone Home: this week's TMDB trending shows and movies, as two numbered "Top 10" rails. */
++    protected readonly iosTrendingSeries = signal<readonly IosTrendEntry[]>([]);
++    protected readonly iosTrendingMovies = signal<readonly IosTrendEntry[]>([]);
++
++    /** Best effort: no key, TMDB off or no network leaves the rail out. */
++    private async loadIosTrending(
++        kind: 'tv' | 'movie',
++        target: { set(value: readonly IosTrendEntry[]): void }
++    ): Promise<void> {
++        try {
++            const results = await this.tmdbApi.getTrending(
++                kind,
++                'en-US',
++                this.tmdbRuntime.apiKey()
++            );
++            target.set(
++                results
++                    .filter((r) => (r.title ?? r.name) && r.poster_path)
++                    .slice(0, 10)
++                    .map((r) => ({
++                        id: r.id,
++                        title: String(r.title ?? r.name),
++                        posterUrl: tmdbPosterUrl(r.poster_path),
++                    }))
++            );
++        } catch {
++            target.set([]);
++        }
++    }
 +
 +    /** A trending title opens the same library search as the hero button. */
 +    protected openTitle(title: string): void {
@@ -20543,21 +20922,20 @@ index 9eca42f..8a065d7 100644
      private readonly runtime = inject(RuntimeCapabilitiesService);
      private readonly settingsStore = inject(SettingsStore);
      private readonly sourceExpiry = inject(DashboardSourceExpiryService);
-@@ -327,6 +358,21 @@ export class WorkspaceDashboardRailsComponent {
+@@ -327,6 +398,20 @@ export class WorkspaceDashboardRailsComponent {
  
          this.liveEpg.connect(this.enabledLiveCards);
  
 +        if (this.isIosApp) {
 +            effect(() => {
 +                if (!this.tmdbEnrichment.isEnabled()) {
-+                    this.iosTop.set([]);
++                    this.iosTrendingSeries.set([]);
++                    this.iosTrendingMovies.set([]);
 +                    return;
 +                }
 +                untracked(() => {
-+                    void this.tmdbEnrichment
-+                        .getTrendingHero(10)
-+                        .then((entries) => this.iosTop.set(entries))
-+                        .catch(() => this.iosTop.set([]));
++                    void this.loadIosTrending('tv', this.iosTrendingSeries);
++                    void this.loadIosTrending('movie', this.iosTrendingMovies);
 +                });
 +            });
 +        }
@@ -20565,7 +20943,7 @@ index 9eca42f..8a065d7 100644
          // Refresh when Xtream playlist count changes so a newly added provider
          // populates the rail without a manual dashboard reload. The Xtream
          // recently-added query can be the slowest dashboard worker request on
-@@ -712,4 +758,13 @@ export class WorkspaceDashboardRailsComponent {
+@@ -712,4 +797,13 @@ export class WorkspaceDashboardRailsComponent {
      private t(key: string): string {
          return this.translate.instant(key);
      }

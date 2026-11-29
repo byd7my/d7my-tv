@@ -30,7 +30,9 @@ final class D7TTabBarView: ExpoView, UITabBarControllerDelegate {
 
   var barHidden: Bool = false {
     didSet {
-      UIView.animate(withDuration: 0.25) {
+      UIView.animate(withDuration: 0.3, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
+        // Folds down out of the way (scrolling) as well as fading, instead of only fading.
+        self.controller.view.transform = self.barHidden ? CGAffineTransform(translationX: 0, y: 40) : .identity
         self.controller.view.alpha = self.barHidden ? 0 : 1
         self.moreButton.alpha = self.moreVisible && !self.barHidden ? 1 : 0
       }
