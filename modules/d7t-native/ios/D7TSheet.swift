@@ -82,7 +82,11 @@ private struct D7TSheetView: View {
                     Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
                   }
                 }
+                .contentShape(Rectangle())
               }
+              // Plain, so the labels are the primary (white) colour, not the blue button tint.
+              .buttonStyle(.plain)
+              .listRowBackground(Color.white.opacity(0.09))
             }
           } header: {
             if let heading = group.heading { Text(heading) }
@@ -91,6 +95,7 @@ private struct D7TSheetView: View {
         }
       }
       .modifier(D7TSearchModifier(enabled: model.searchable, text: $query))
+      .modifier(D7TSheetBackground())
       .navigationTitle(model.title)
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -102,6 +107,26 @@ private struct D7TSheetView: View {
           }
         }
       }
+    }
+  }
+}
+
+/// One surface for both detents: frosted like the system, but dense enough that the rows read clearly.
+/// (Left alone, the half-height sheet is nearly clear glass and the full-height one turns solid.)
+private struct D7TSheetBackground: ViewModifier {
+  func body(content: Content) -> some View {
+    if #available(iOS 16.4, *) {
+      content
+        .scrollContentBackground(.hidden)
+        .presentationBackground {
+          ZStack {
+            Rectangle().fill(.regularMaterial)
+            Color(red: 0.07, green: 0.07, blue: 0.09).opacity(0.58)
+          }
+        }
+        .preferredColorScheme(.dark)
+    } else {
+      content.preferredColorScheme(.dark)
     }
   }
 }
