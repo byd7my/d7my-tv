@@ -3205,10 +3205,10 @@ index 0000000..404e926
 +}
 diff --git a/apps/web/src/_ios-polish.scss b/apps/web/src/_ios-polish.scss
 new file mode 100644
-index 0000000..04e1a30
+index 0000000..e0df900
 --- /dev/null
 +++ b/apps/web/src/_ios-polish.scss
-@@ -0,0 +1,708 @@
+@@ -0,0 +1,828 @@
 +// ═════════════ iPhone polish pass (full audit, Nov 2026) ═════════════
 +// Everything here is phone-only. Kept in one file so the whole pass can be reviewed together.
 +@media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
@@ -3915,6 +3915,126 @@ index 0000000..04e1a30
 +    // The slide behind the one on screen keeps its text out of reach and out of the accessibility tree flow.
 +    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__content[inert] {
 +        pointer-events: none;
++    }
++
++    // ── Home hero, in the manner of a system pager: artwork edge to edge, centred text, one compact button ──
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] {
++        height: 540px !important;
++        min-height: 540px !important;
++        margin-bottom: 28px;
++    }
++
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__stage,
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__backdrop {
++        height: 540px !important;
++        overflow: hidden;
++    }
++
++    // The neighbouring slides' artwork is scaled up a little: clip it so it never peeks in at the edges.
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__backdrop-image {
++        max-width: 100%;
++    }
++
++    // Fade the artwork into whatever the page really is (instead of a flat colour that can differ from it).
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__stage {
++        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
++        mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
++    }
++
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__scrim {
++        background: linear-gradient(
++            to bottom,
++            rgba(0, 0, 0, 0.38) 0%,
++            rgba(0, 0, 0, 0) 22%,
++            rgba(0, 0, 0, 0) 44%,
++            rgba(0, 0, 0, 0.5) 74%,
++            rgba(0, 0, 0, 0.78) 100%
++        ) !important;
++    }
++
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__content {
++        top: auto !important;
++        bottom: 46px !important;
++        text-align: center;
++        display: flex !important;
++        flex-direction: column !important;
++        align-items: center !important;
++        gap: 6px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__eyebrow {
++        display: inline-flex !important;
++        align-items: center;
++        padding: 5px 12px !important;
++        border-radius: 999px;
++        background: rgba(255, 255, 255, 0.16);
++        -webkit-backdrop-filter: blur(20px);
++        backdrop-filter: blur(20px);
++        letter-spacing: 0.02em !important;
++        font-size: 12px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__title {
++        margin: 2px 0 0 !important;
++        font-size: 32px !important;
++        letter-spacing: -0.02em !important;
++        line-height: 1.08 !important;
++        display: -webkit-box;
++        -webkit-line-clamp: 2;
++        -webkit-box-orient: vertical;
++        overflow: hidden;
++    }
++
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__meta {
++        margin: 2px 0 0 !important;
++        justify-content: center;
++        font-size: 13px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__meta .hero__pill {
++        font-size: 13px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__actions {
++        margin: 10px 0 0 !important;
++        justify-content: center;
++    }
++
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__button--primary {
++        min-width: 0 !important;
++        height: 42px !important;
++        padding: 0 20px !important;
++        border-radius: 21px !important;
++        font-size: 15px !important;
++        font-weight: 700 !important;
++    }
++
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__controls {
++        top: auto !important;
++        bottom: 18px !important;
++        height: 6px !important;
++    }
++
++    // The narrow layout paints a black block behind the slide text; it is what showed as a band under the button.
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] .hero__content::before {
++        display: none !important;
++    }
++
++    // ── Taps answer at once: a clear pressed state on sheet rows and settings rows ────────────────
++    html.d7t-ios.d7t-ios body :is(.d7m-row, .d7m-chip, .settings-index__row, .ios-index__row, a.setting-item) {
++        touch-action: manipulation;
++        -webkit-tap-highlight-color: transparent;
++    }
++
++    html.d7t-ios.d7t-ios body .ios-index__row:active,
++    html.d7t-ios.d7t-ios body .setting-item:active {
++        background: rgba(255, 255, 255, 0.12) !important;
++        transition: none;
++    }
++
++    html.d7t-ios.d7t-ios body .d7m-row:active {
++        background: rgba(255, 255, 255, 0.16) !important;
++        transition: none;
 +    }
 +}
 diff --git a/apps/web/src/_ios-shell.scss b/apps/web/src/_ios-shell.scss
@@ -8012,10 +8132,10 @@ index 0000000..73e6ac9
 +}
 diff --git a/apps/web/src/app/ios/ios-feel.ts b/apps/web/src/app/ios/ios-feel.ts
 new file mode 100644
-index 0000000..29341bd
+index 0000000..ace5e61
 --- /dev/null
 +++ b/apps/web/src/app/ios/ios-feel.ts
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,68 @@
 +type Native = {
 +    call(method: string, args?: unknown): Promise<unknown>;
 +    on(event: string, handler: (payload: unknown) => void): () => void;
@@ -8039,6 +8159,9 @@ index 0000000..29341bd
 +    '[role="switch"]',
 +    '[role="tab"]',
 +    '[data-haptic]',
++    '.d7m-row',
++    '.ios-index__row',
++    '.d7m-chip',
 +    'button[aria-label*="avorite" i]',
 +    'button[aria-label*="Pin" i]',
 +].join(',');
@@ -14429,10 +14552,10 @@ index 0b3bb2a..897b3a3 100644
              this.playlists.getPlaylistById(id)
 diff --git a/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.html b/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.html
 new file mode 100644
-index 0000000..d864ddf
+index 0000000..e8cf417
 --- /dev/null
 +++ b/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.html
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,155 @@
 +<div class="ios-browse">
 +    <div class="ios-browse__top">
 +        <h1 class="ios-browse__title">{{ title }}</h1>
@@ -14455,28 +14578,38 @@ index 0000000..d864ddf
 +            <div class="ios-browse__skeleton" aria-hidden="true"></div>
 +        }
 +    } @else {
-+        @if (type === 'series' && featureCard(); as hero) {
-+            <button
-+                type="button"
-+                class="ios-browse__feature"
-+                data-test-id="ios-browse-featured"
-+                (click)="openFeature(hero)"
-+            >
-+                @if (hero.image) {
-+                    <img class="ios-browse__feature-bg" [src]="hero.image" alt="" />
++        @if (featureCards().length > 0) {
++            <div class="ios-browse__hero-wrap">
++                <div class="ios-browse__pager" data-test-id="ios-browse-featured" (scroll)="onFeatureScroll($event)">
++                    @for (hero of featureCards(); track $index) {
++                        <button type="button" class="ios-browse__hero" (click)="openFeature(hero)">
++                            @if (hero.image) {
++                                <img class="ios-browse__hero-bg" [src]="hero.image" alt="" />
++                            }
++                            <span class="ios-browse__hero-shade"></span>
++                            <span class="ios-browse__hero-text">
++                                <span class="ios-browse__hero-badge">{{ hero.badge }}</span>
++                                <span class="ios-browse__hero-title">{{ hero.title }}</span>
++                                <span class="ios-browse__hero-meta">{{ hero.meta }}</span>
++                                @if (hero.overview) {
++                                    <span class="ios-browse__hero-overview">{{ hero.overview }}</span>
++                                }
++                                <span class="ios-browse__hero-cta">
++                                    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
++                                    {{ hero.cta }}
++                                </span>
++                            </span>
++                        </button>
++                    }
++                </div>
++                @if (featureCards().length > 1) {
++                    <div class="ios-browse__dots" aria-hidden="true">
++                        @for (_ of featureCards(); track $index) {
++                            <i [class.is-on]="$index === featureIndex()"></i>
++                        }
++                    </div>
 +                }
-+                <span class="ios-browse__feature-shade"></span>
-+                <span class="ios-browse__feature-text">
-+                    <span class="ios-browse__feature-kicker">{{ hero.kicker }}</span>
-+                    <span class="ios-browse__feature-title">{{ hero.title }}</span>
-+                    <span class="ios-browse__feature-actions">
-+                        <span class="ios-browse__feature-cta">
-+                            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>
-+                            {{ hero.cta }}
-+                        </span>
-+                    </span>
-+                </span>
-+            </button>
++            </div>
 +        }
 +
 +        @if (recent().length > 0) {
@@ -14580,10 +14713,10 @@ index 0000000..d864ddf
 +</div>
 diff --git a/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.scss b/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.scss
 new file mode 100644
-index 0000000..dc1ba34
+index 0000000..506bb06
 --- /dev/null
 +++ b/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.scss
-@@ -0,0 +1,541 @@
+@@ -0,0 +1,605 @@
 +:host {
 +    display: block;
 +    height: 100%;
@@ -15037,69 +15170,101 @@ index 0000000..dc1ba34
 +    white-space: nowrap;
 +}
 +
-+// Series: one featured card with the title and a white pill, over the artwork wash.
-+.ios-browse__feature {
++// Featured titles: a row of tall artwork cards you swipe through (the next one peeks in), with dots below.
++.ios-browse__hero-wrap {
++    margin-bottom: 6px;
++}
++
++.ios-browse__pager {
++    display: flex;
++    gap: 12px;
++    padding: 0 18px;
++    scroll-padding-inline: 18px;
++    overflow-x: auto;
++    scroll-snap-type: x mandatory;
++    scrollbar-width: none;
++    -webkit-overflow-scrolling: touch;
++
++    &::-webkit-scrollbar {
++        display: none;
++    }
++}
++
++.ios-browse__hero {
 +    position: relative;
++    flex: 0 0 calc(100% - 36px);
++    scroll-snap-align: start;
++    scroll-snap-stop: always;
 +    display: block;
 +    appearance: none;
 +    border: 0;
-+    margin: 0 18px;
++    margin: 0 !important;
 +    padding: 0;
-+    height: 300px;
-+    border-radius: 24px;
++    height: 420px;
++    border-radius: 28px;
 +    overflow: hidden;
 +    color: #fff;
-+    text-align: start;
++    text-align: center;
 +    font: inherit;
-+    background: #3a1230;
++    background: #20222b;
 +    cursor: pointer;
 +    -webkit-tap-highlight-color: transparent;
++    transition: transform 0.18s ease-out;
++
++    &:active {
++        transform: scale(0.985);
++    }
 +}
 +
-+.ios-browse__feature-bg {
++.ios-browse__hero-bg {
 +    position: absolute;
 +    inset: 0;
 +    width: 100%;
 +    height: 100%;
-+    // The real artwork, sharp: a blurred wash hid what the show looks like.
 +    object-fit: cover;
-+    object-position: center 20%;
++    object-position: 50% 28%;
 +}
 +
-+.ios-browse__feature-shade {
++.ios-browse__hero-shade {
 +    position: absolute;
 +    inset: 0;
 +    background: linear-gradient(
 +        to bottom,
-+        rgba(0, 0, 0, 0.18),
-+        rgba(0, 0, 0, 0) 32%,
-+        rgba(0, 0, 0, 0.45) 62%,
-+        rgba(0, 0, 0, 0.82)
++        rgba(0, 0, 0, 0.12),
++        rgba(0, 0, 0, 0) 30%,
++        rgba(0, 0, 0, 0.55) 58%,
++        rgba(0, 0, 0, 0.88) 100%
 +    );
 +}
 +
-+.ios-browse__feature-text {
++.ios-browse__hero-text {
 +    position: absolute;
-+    inset: 0;
-+    padding: 16px;
++    left: 0;
++    right: 0;
++    bottom: 0;
++    width: 100%;
++    box-sizing: border-box;
++    padding: 0 20px 18px;
 +    display: flex;
 +    flex-direction: column;
-+    justify-content: flex-end;
-+    gap: 4px;
++    align-items: center;
++    gap: 6px;
 +}
 +
-+.ios-browse__feature-kicker {
-+    font-size: 11px;
++.ios-browse__hero-badge {
++    padding: 5px 12px;
++    border-radius: 999px;
++    background: rgba(255, 255, 255, 0.16);
++    -webkit-backdrop-filter: blur(20px);
++    backdrop-filter: blur(20px);
++    font-size: 12px;
 +    font-weight: 700;
-+    letter-spacing: 0.1em;
-+    text-transform: uppercase;
-+    color: rgba(255, 255, 255, 0.78);
 +}
 +
-+.ios-browse__feature-title {
-+    font-size: 27px;
++.ios-browse__hero-title {
++    font-size: 28px;
 +    font-weight: 800;
-+    line-height: 1.15;
++    line-height: 1.1;
 +    letter-spacing: -0.02em;
 +    display: -webkit-box;
 +    -webkit-line-clamp: 2;
@@ -15107,30 +15272,62 @@ index 0000000..dc1ba34
 +    overflow: hidden;
 +}
 +
-+.ios-browse__feature-actions {
-+    display: flex;
-+    align-items: center;
-+    gap: 8px;
-+    margin-top: 6px;
++.ios-browse__hero-meta {
++    font-size: 13px;
++    font-weight: 500;
++    color: rgba(255, 255, 255, 0.78);
 +}
 +
-+.ios-browse__feature-cta {
++.ios-browse__hero-overview {
++    font-size: 12.5px;
++    line-height: 1.35;
++    color: rgba(255, 255, 255, 0.7);
++    display: -webkit-box;
++    -webkit-line-clamp: 2;
++    -webkit-box-orient: vertical;
++    overflow: hidden;
++}
++
++.ios-browse__hero-cta {
 +    display: inline-flex;
 +    align-items: center;
++    gap: 7px;
++    margin-top: 8px;
++    height: 40px;
++    padding: 0 20px;
++    border-radius: 999px;
++    background: rgba(255, 255, 255, 0.2);
++    -webkit-backdrop-filter: blur(24px) saturate(1.6);
++    backdrop-filter: blur(24px) saturate(1.6);
++    font-size: 15px;
++    font-weight: 700;
++}
++
++.ios-browse__dots {
++    display: flex;
++    justify-content: center;
 +    gap: 6px;
-+    padding: 8px 16px;
-+    border-radius: 18px;
-+    background: #fff;
-+    color: #111;
-+    font-size: 14px;
-+    font-weight: 800;
++    padding-top: 12px;
++
++    i {
++        width: 6px;
++        height: 6px;
++        border-radius: 3px;
++        background: rgba(255, 255, 255, 0.3);
++        transition: width 0.25s ease, background 0.25s ease;
++
++        &.is-on {
++            width: 18px;
++            background: #fff;
++        }
++    }
 +}
 diff --git a/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.ts b/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.ts
 new file mode 100644
-index 0000000..e222d1c
+index 0000000..53be31c
 --- /dev/null
 +++ b/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.ts
-@@ -0,0 +1,449 @@
+@@ -0,0 +1,488 @@
 +import {
 +    ChangeDetectionStrategy,
 +    Component,
@@ -15252,7 +15449,15 @@ index 0000000..e222d1c
 +    /** TMDB weekly trending for this kind of title, English (library titles are mostly English). */
 +    private readonly trending = signal<string[]>([]);
 +    /** The week's number-one TMDB title, for the Series card (design: "trending series from TMDb"). */
-+    private readonly trendingLead = signal<{ title: string; image: string | null } | null>(null);
++    private readonly trendingLeads = signal<
++        Array<{
++            title: string;
++            image: string | null;
++            overview: string;
++            year: string;
++            rating: string;
++        }>
++    >([]);
 +
 +    readonly type: ContentType =
 +        this.route.parent?.snapshot.routeConfig?.path === 'series'
@@ -15357,41 +15562,68 @@ index 0000000..e222d1c
 +     * Series card: this week's trending series from TMDB (nothing to resume yet). If it is in the
 +     * library the card opens it ("Details"); otherwise it goes to Search ("Find in library").
 +     */
-+    readonly featureCard = computed<{
-+        title: string;
-+        image: string | null;
-+        kicker: string;
-+        cta: string;
-+        item: BrowseItem | null;
-+    } | null>(() => {
-+        const lead = this.trendingLead();
-+        if (lead) {
-+            const key = normalizeTitleKeys(lead.title).exact;
-+            const hit = key
-+                ? this.all().find(
-+                      (i) =>
-+                          normalizeTitleKeys(i.title || i.name || '').exact === key
-+                  ) ?? null
-+                : null;
-+            return {
-+                title: lead.title,
-+                image: lead.image,
-+                kicker: 'Trending · Series',
-+                cta: hit ? 'Details' : 'Find in library',
-+                item: hit,
-+            };
++    readonly featureCards = computed<
++        Array<{
++            title: string;
++            image: string | null;
++            badge: string;
++            meta: string;
++            overview: string;
++            cta: string;
++            item: BrowseItem | null;
++        }>
++    >(() => {
++        const leads = this.trendingLeads();
++        const kind = this.type === 'series' ? 'Show' : 'Movie';
++        if (leads.length) {
++            const all = this.all();
++            return leads.map((lead, index) => {
++                const key = normalizeTitleKeys(lead.title).exact;
++                const hit = key
++                    ? all.find(
++                          (i) =>
++                              normalizeTitleKeys(i.title || i.name || '').exact === key
++                      ) ?? null
++                    : null;
++                return {
++                    title: lead.title,
++                    image: lead.image,
++                    badge: `#${index + 1} Trending`,
++                    meta: [kind === 'Show' ? 'TV Show' : 'Movie', lead.year, lead.rating ? `★ ${lead.rating}` : '']
++                        .filter(Boolean)
++                        .join(' · '),
++                    overview: lead.overview,
++                    cta: hit ? `View ${kind}` : 'Find in library',
++                    item: hit,
++                };
++            });
 +        }
 +        const item = this.featured();
 +        return item
-+            ? {
-+                  title: this.label(item),
-+                  image: this.poster(item) ?? null,
-+                  kicker: this.isNew(item) ? 'New episode' : 'Featured series',
-+                  cta: 'Details',
-+                  item,
-+              }
-+            : null;
++            ? [
++                  {
++                      title: this.label(item),
++                      image: this.poster(item) ?? null,
++                      badge: this.isNew(item) ? 'New episode' : 'Featured',
++                      meta: kind === 'Show' ? 'TV Show' : 'Movie',
++                      overview: '',
++                      cta: `View ${kind}`,
++                      item,
++                  },
++              ]
++            : [];
 +    });
++
++    /** Which hero card the pager is on (for the dots). */
++    readonly featureIndex = signal(0);
++
++    onFeatureScroll(event: Event): void {
++        const el = event.target as HTMLElement;
++        const card = el.firstElementChild as HTMLElement | null;
++        if (!card) return;
++        const step = card.offsetWidth + 12;
++        this.featureIndex.set(Math.max(0, Math.round(el.scrollLeft / step)));
++    }
 +
 +    openFeature(card: { item: BrowseItem | null }): void {
 +        if (card.item) this.open(card.item);
@@ -15504,16 +15736,20 @@ index 0000000..e222d1c
 +                }
 +            }
 +            this.trending.set(titles);
-+            const lead = results[0];
-+            const leadTitle = lead?.title ?? lead?.name;
-+            if (leadTitle) {
-+                this.trendingLead.set({
-+                    title: leadTitle,
-+                    image:
-+                        tmdbBackdropUrl(lead.backdrop_path) ??
-+                        tmdbPosterUrl(lead.poster_path),
-+                });
-+            }
++            this.trendingLeads.set(
++                results
++                    .filter((r) => (r.title ?? r.name) && (r.backdrop_path || r.poster_path))
++                    .slice(0, 5)
++                    .map((r) => ({
++                        title: String(r.title ?? r.name),
++                        image:
++                            tmdbBackdropUrl(r.backdrop_path) ??
++                            tmdbPosterUrl(r.poster_path),
++                        overview: String(r.overview ?? ''),
++                        year: String((r.release_date ?? r.first_air_date ?? '').slice(0, 4)),
++                        rating: r.vote_average ? r.vote_average.toFixed(1) : '',
++                    }))
++            );
 +        } catch (error) {
 +            console.warn('TMDB trending (browse) failed:', error);
 +        }
@@ -20540,7 +20776,7 @@ index d2d082f..7db9df5 100644
 +/** Last URL segments of the pages the bottom bar opens directly. */
 +const TAB_ROOTS = new Set(['dashboard', 'vod', 'series', 'live', 'search']);
 diff --git a/libs/workspace/shell/feature/src/lib/workspace-shell/components/workspace-shell-rail/workspace-shell-rail.component.html b/libs/workspace/shell/feature/src/lib/workspace-shell/components/workspace-shell-rail/workspace-shell-rail.component.html
-index 4e89c2e..b32c24b 100644
+index 4e89c2e..37ab781 100644
 --- a/libs/workspace/shell/feature/src/lib/workspace-shell/components/workspace-shell-rail/workspace-shell-rail.component.html
 +++ b/libs/workspace/shell/feature/src/lib/workspace-shell/components/workspace-shell-rail/workspace-shell-rail.component.html
 @@ -1,6 +1,6 @@
@@ -20589,14 +20825,14 @@ index 4e89c2e..b32c24b 100644
 +            <div class="d7m-heading">LIBRARY</div>
 +            <div class="d7m-group" data-test-id="more-group-library">
 +                @for (link of libraryLinks(); track link.path.join('/')) {
-+                    <a class="d7m-row" [routerLink]="link.path">
++                    <a class="d7m-row" [routerLink]="link.path" (click)="closeMore()">
 +                        <span class="d7m-tile" [attr.data-kind]="tileKind(link)"></span>
 +                        <span class="d7m-label">{{ rowLabel(link) }}</span>
 +                        <span class="d7m-chev"></span>
 +                    </a>
 +                }
 +                @for (link of otherLinks(); track link.path.join('/')) {
-+                    <a class="d7m-row" [routerLink]="link.path">
++                    <a class="d7m-row" [routerLink]="link.path" (click)="closeMore()">
 +                        <span class="d7m-tile" [attr.data-kind]="tileKind(link)"></span>
 +                        <span class="d7m-label">{{ rowLabel(link) }}</span>
 +                        @if (tileKind(link) === 'sources' && playlists().length) {
@@ -20622,7 +20858,7 @@ index 4e89c2e..b32c24b 100644
 +            </div>
 +            <div class="d7m-gap"></div>
 +            <div class="d7m-group" data-test-id="more-group-app">
-+                <a class="d7m-row" routerLink="/workspace/settings">
++                <a class="d7m-row" routerLink="/workspace/settings" (click)="closeMore()">
 +                    <span class="d7m-tile" data-kind="settings"></span>
 +                    <span class="d7m-label">Settings</span>
 +                    <span class="d7m-chev"></span>
@@ -20773,7 +21009,7 @@ index 839d26b..76abf2f 100644
 +    display: none;
 +}
 diff --git a/libs/workspace/shell/feature/src/lib/workspace-shell/components/workspace-shell-rail/workspace-shell-rail.component.ts b/libs/workspace/shell/feature/src/lib/workspace-shell/components/workspace-shell-rail/workspace-shell-rail.component.ts
-index 92fce1a..913271a 100644
+index 92fce1a..b32d72d 100644
 --- a/libs/workspace/shell/feature/src/lib/workspace-shell/components/workspace-shell-rail/workspace-shell-rail.component.ts
 +++ b/libs/workspace/shell/feature/src/lib/workspace-shell/components/workspace-shell-rail/workspace-shell-rail.component.ts
 @@ -2,12 +2,20 @@ import {
@@ -20875,7 +21111,7 @@ index 92fce1a..913271a 100644
 +        window.setTimeout(() => {
 +            this.moreOpen.set(false);
 +            this.moreClosing.set(false);
-+        }, 240);
++        }, 200);
 +    }
 +
 +    /**
