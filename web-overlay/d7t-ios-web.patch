@@ -1264,10 +1264,10 @@ index 0000000..9d562c2
 +}
 diff --git a/apps/web/src/_ios-mock.scss b/apps/web/src/_ios-mock.scss
 new file mode 100644
-index 0000000..468572b
+index 0000000..404e926
 --- /dev/null
 +++ b/apps/web/src/_ios-mock.scss
-@@ -0,0 +1,1606 @@
+@@ -0,0 +1,1935 @@
 +// The phone app, exactly as the design (D7T mock, 393 pt wide): every value below is read from the
 +// mock's own markup. Loaded last, so it wins over the earlier shell/Lume rules.
 +@media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
@@ -2872,6 +2872,335 @@ index 0000000..468572b
 +
 +    html.d7t-ios.d7t-ios body app-audio-sync-window .sync__canvas {
 +        max-height: 200px !important;
++    }
++}
++
++// ── Sync status card over the picture (Measuring / Freezing / Done) ─────────────────────────────
++// One calm glass card: state + difference on the left, quiet Stop and close on the right, the two
++// clocks on a second line. No red, no brown notice blocks, nothing overlapping.
++@media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
++    html.d7t-ios.d7t-ios body .sync-bar {
++        width: 100% !important;
++        max-width: 100% !important;
++        gap: 8px !important;
++        padding: 12px 14px !important;
++        border: 0 !important;
++        border-radius: 20px !important;
++        background: rgba(28, 28, 30, 0.8) !important;
++        backdrop-filter: blur(28px) saturate(170%);
++        -webkit-backdrop-filter: blur(28px) saturate(170%);
++        box-shadow: none !important;
++        box-sizing: border-box;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__row {
++        display: grid !important;
++        grid-template-columns: minmax(0, 1fr) auto;
++        align-items: center;
++        gap: 8px 10px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__head {
++        grid-column: 1;
++        grid-row: 1;
++        min-width: 0 !important;
++        flex: none !important;
++        gap: 3px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__title {
++        font-size: 15px !important;
++        font-weight: 600 !important;
++        color: #fff;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__mode {
++        font-size: 11px !important;
++        font-weight: 600 !important;
++        padding: 2px 8px !important;
++        border-radius: 999px !important;
++        background: rgba(255, 255, 255, 0.14) !important;
++        color: rgba(255, 255, 255, 0.8) !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__diff {
++        font-size: 13px !important;
++        font-weight: 500 !important;
++        color: rgba(255, 255, 255, 0.72) !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__actions {
++        grid-column: 2;
++        grid-row: 1;
++        display: flex;
++        align-items: center;
++        gap: 8px;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__action,
++    html.d7t-ios.d7t-ios body .sync-bar__action--stop {
++        min-height: 34px !important;
++        height: 34px !important;
++        padding: 0 14px !important;
++        border: 0 !important;
++        border-radius: 999px !important;
++        background: rgba(255, 255, 255, 0.16) !important;
++        color: #fff !important;
++        font-size: 14px !important;
++        font-weight: 600 !important;
++        box-shadow: none !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__stop-icon {
++        background: #fff !important;
++        opacity: 0.9;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__close {
++        width: 34px !important;
++        height: 34px !important;
++        border: 0 !important;
++        border-radius: 50% !important;
++        background: rgba(255, 255, 255, 0.16) !important;
++        color: #fff !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__clocks {
++        grid-column: 1 / -1;
++        grid-row: 2;
++        display: flex !important;
++        align-items: center;
++        gap: 6px 18px !important;
++        flex-wrap: wrap;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__clock {
++        display: inline-flex !important;
++        align-items: baseline;
++        gap: 6px !important;
++        font-size: 13px;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__time {
++        font-size: 15px !important;
++        font-weight: 600 !important;
++        color: #fff;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__tag {
++        margin-left: 2px;
++        font-size: 12px !important;
++        font-weight: 600;
++        color: #ffd60a !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__canvas {
++        margin-left: auto;
++        height: 26px !important;
++        width: auto !important;
++        max-width: 96px;
++        border-radius: 6px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__freeze {
++        border-radius: 12px !important;
++        background: rgba(255, 255, 255, 0.1) !important;
++        color: #fff !important;
++        font-size: 13px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__note,
++    html.d7t-ios.d7t-ios body .sync-bar__notice {
++        padding: 0 !important;
++        border: 0 !important;
++        border-radius: 0 !important;
++        background: transparent !important;
++        font-size: 12.5px !important;
++        line-height: 1.35;
++        color: rgba(255, 255, 255, 0.7) !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__note--warn {
++        color: #ffd60a !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__note--ok {
++        color: #30d158 !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__note--bad {
++        color: #ff8a80 !important;
++    }
++}
++
++// ── Page motion (UINavigationController): push, pop and tab cross-fade ──────────────────────────
++// The deciding code is app/ios/ios-route-transition.ts, which sets data-d7t-nav on <html> while a
++// View Transition runs. 0.42 s with the system's spring-like curve; the page underneath slides a
++// third of the way and dims, exactly like UIKit.
++html.d7t-ios[data-d7t-nav]::view-transition-group(root) {
++    animation-duration: 0.42s;
++    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
++}
++
++html.d7t-ios[data-d7t-nav]::view-transition-old(root),
++html.d7t-ios[data-d7t-nav]::view-transition-new(root) {
++    animation-duration: 0.42s;
++    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
++    animation-fill-mode: both;
++    mix-blend-mode: normal;
++}
++
++html.d7t-ios[data-d7t-nav='push']::view-transition-old(root) { animation-name: d7t-push-old; z-index: 1; }
++html.d7t-ios[data-d7t-nav='push']::view-transition-new(root) { animation-name: d7t-push-new; z-index: 2; }
++html.d7t-ios[data-d7t-nav='pop']::view-transition-old(root) { animation-name: d7t-pop-old; z-index: 2; }
++html.d7t-ios[data-d7t-nav='pop']::view-transition-new(root) { animation-name: d7t-pop-new; z-index: 1; }
++
++html.d7t-ios[data-d7t-nav='fade']::view-transition-old(root) { animation-name: d7t-fade-out; animation-duration: 0.2s; animation-timing-function: ease-out; }
++html.d7t-ios[data-d7t-nav='fade']::view-transition-new(root) { animation-name: d7t-fade-in; animation-duration: 0.2s; animation-timing-function: ease-out; }
++
++@keyframes d7t-push-new {
++    from { transform: translateX(100%); box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45); }
++    to { transform: translateX(0); box-shadow: -12px 0 32px rgba(0, 0, 0, 0); }
++}
++@keyframes d7t-push-old {
++    from { transform: translateX(0); filter: brightness(1); }
++    to { transform: translateX(-30%); filter: brightness(0.7); }
++}
++@keyframes d7t-pop-old {
++    from { transform: translateX(0); box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45); }
++    to { transform: translateX(100%); box-shadow: -12px 0 32px rgba(0, 0, 0, 0); }
++}
++@keyframes d7t-pop-new {
++    from { transform: translateX(-30%); filter: brightness(0.7); }
++    to { transform: translateX(0); filter: brightness(1); }
++}
++@keyframes d7t-fade-out { from { opacity: 1; } to { opacity: 0; } }
++@keyframes d7t-fade-in { from { opacity: 0; } to { opacity: 1; } }
++
++@media (prefers-reduced-motion: reduce) {
++    html.d7t-ios[data-d7t-nav]::view-transition-group(root),
++    html.d7t-ios[data-d7t-nav]::view-transition-old(root),
++    html.d7t-ios[data-d7t-nav]::view-transition-new(root) {
++        animation-duration: 0.01s !important;
++    }
++}
++
++// ── Sync bar: stay inside the screen; thumbnail inside the card ─────────────────────────────────
++@media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
++    html.d7t-ios.d7t-ios body .sync-bar {
++        width: calc(100vw - 24px) !important;
++        max-width: calc(100vw - 24px) !important;
++    }
++
++    html.d7t-ios.d7t-ios body .sync-bar__canvas {
++        position: static !important;
++        display: block;
++        flex: none;
++        object-fit: cover;
++    }
++
++    // The offset row: no leftover dark pill behind the number.
++    html.d7t-ios.d7t-ios body .sync-section__target,
++    html.d7t-ios.d7t-ios body .sync-section__target-row,
++    html.d7t-ios.d7t-ios body .sync-section__target-value {
++        background: transparent !important;
++        box-shadow: none !important;
++        border: 0 !important;
++    }
++
++    // Sync-by-clock window (measure view): one card for the delay, a quiet save line under it.
++    html.d7t-ios.d7t-ios body app-audio-sync-window .sync__stepper {
++        margin: 6px 14px 0 !important;
++        padding: 12px 12px 6px !important;
++        border-radius: 20px 20px 0 0 !important;
++        background: #26262b !important;
++        box-sizing: border-box;
++    }
++
++    html.d7t-ios.d7t-ios body app-audio-sync-window .sync__chips {
++        margin: 0 14px !important;
++        padding: 6px 12px 14px !important;
++        border-radius: 0 0 20px 20px !important;
++        background: #26262b !important;
++        box-sizing: border-box;
++    }
++
++    html.d7t-ios.d7t-ios body app-audio-sync-window .sync__save {
++        width: calc(100% - 28px) !important;
++        margin: 10px 14px 0 !important;
++        box-sizing: border-box;
++        background: transparent !important;
++        color: #a0a0a7 !important;
++        font-size: 15px !important;
++        font-weight: 600 !important;
++        box-shadow: none !important;
++    }
++}
++
++// ── Error / empty states: calm and centred, full-width actions like a system alert sheet ─────────
++@media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
++    html.d7t-ios.d7t-ios body .error-view {
++        padding: 24px 20px !important;
++        gap: 12px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .error-view__title {
++        font-size: 22px !important;
++        font-weight: 700 !important;
++    }
++
++    html.d7t-ios.d7t-ios body .error-view__description {
++        font-size: 15px !important;
++        color: rgba(255, 255, 255, 0.6) !important;
++    }
++
++    html.d7t-ios.d7t-ios body .error-view__actions {
++        display: flex !important;
++        flex-direction: column !important;
++        flex-wrap: nowrap !important;
++        align-items: stretch;
++        gap: 10px !important;
++        width: 100%;
++        max-width: 340px;
++        margin-top: 12px;
++        box-sizing: border-box;
++    }
++
++    html.d7t-ios.d7t-ios body .error-view__actions button {
++        width: 100% !important;
++        min-width: 0 !important;
++        height: 50px !important;
++        border: 0 !important;
++        border-radius: 14px !important;
++        justify-content: center;
++        font-size: 17px !important;
++        font-weight: 600 !important;
++        letter-spacing: 0 !important;
++        background: rgba(255, 255, 255, 0.1) !important;
++        color: #fff !important;
++    }
++
++    html.d7t-ios.d7t-ios body .error-view__actions button {
++        --mat-button-filled-container-color: rgba(255, 255, 255, 0.1);
++        --mat-button-filled-label-text-color: #fff;
++        --mat-button-outlined-label-text-color: #fff;
++        --mat-button-outlined-outline-color: transparent;
++    }
++
++    html.d7t-ios.d7t-ios body .error-view__actions button .mdc-button__label,
++    html.d7t-ios.d7t-ios body .error-view__actions button mat-icon {
++        color: inherit !important;
++    }
++
++    html.d7t-ios.d7t-ios body .error-view__actions button:first-child {
++        --mat-button-filled-container-color: #0a84ff;
++        background: #0a84ff !important;
++    }
++
++    html.d7t-ios.d7t-ios body .error-view__actions button.app-destructive-button {
++        --mat-button-outlined-label-text-color: #ff453a;
++        background: transparent !important;
++        color: #ff453a !important;
 +    }
 +}
 diff --git a/apps/web/src/_ios-shell.scss b/apps/web/src/_ios-shell.scss
@@ -6469,10 +6798,21 @@ index 3f52add..2b611e6 100644
  
      /**
 diff --git a/apps/web/src/app/app.config.ts b/apps/web/src/app/app.config.ts
-index 1b79f58..79854e2 100644
+index 1b79f58..db3900e 100644
 --- a/apps/web/src/app/app.config.ts
 +++ b/apps/web/src/app/app.config.ts
-@@ -60,6 +60,7 @@ import { getInitialLanguage } from './app-language-preference';
+@@ -21,7 +21,9 @@ import {
+     importProvidersFrom,
+     provideZonelessChangeDetection,
+ } from '@angular/core';
+-import { provideRouter, withComponentInputBinding } from '@angular/router';
++import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
++import { getD7tNative } from './ios/ios-bridge';
++import { iosViewTransition } from './ios/ios-route-transition';
+ import { provideServiceWorker } from '@angular/service-worker';
+ import { provideEffects } from '@ngrx/effects';
+ import { provideRouterStore, routerReducer } from '@ngrx/router-store';
+@@ -60,6 +62,7 @@ import { getInitialLanguage } from './app-language-preference';
  import { storeDevtoolsProviders } from '../environments/store-devtools.providers';
  import { routes } from './app.routes';
  import { ElectronService } from './services/electron.service';
@@ -6480,7 +6820,28 @@ index 1b79f58..79854e2 100644
  import { ExternalPlaybackService } from './services/external-playback.service';
  import { PlayerService } from './services/player.service';
  import { provideParentalLockPrompt } from './services/parental-lock-prompt.service';
-@@ -167,7 +168,7 @@ export const appConfig: ApplicationConfig = {
+@@ -151,7 +154,19 @@ export const appConfig: ApplicationConfig = {
+                 };
+             },
+         },
+-        provideRouter(routes, withComponentInputBinding()),
++        provideRouter(
++            routes,
++            withComponentInputBinding(),
++            // Only inside the iPhone app: pages push and pop like a navigation controller.
++            ...(getD7tNative()
++                ? [
++                      withViewTransitions({
++                          skipInitialTransition: true,
++                          onViewTransitionCreated: iosViewTransition,
++                      }),
++                  ]
++                : [])
++        ),
+         // No provideAnimations(): nothing declares an Angular animation
+         // trigger, and Material 22 animates with CSS, reading
+         // prefers-reduced-motion itself. The provider only put the 66 KB
+@@ -167,7 +182,7 @@ export const appConfig: ApplicationConfig = {
          provideHttpClient(
              withXhr(),
              withInterceptorsFromDi(),
@@ -7870,7 +8231,7 @@ index 0000000..e1d09bc
 +}
 diff --git a/apps/web/src/app/ios/ios-native-tabs.ts b/apps/web/src/app/ios/ios-native-tabs.ts
 new file mode 100644
-index 0000000..1924511
+index 0000000..a114c70
 --- /dev/null
 +++ b/apps/web/src/app/ios/ios-native-tabs.ts
 @@ -0,0 +1,128 @@
@@ -7924,7 +8285,7 @@ index 0000000..1924511
 +        // Dialogs, the category sheet and the clock window are HTML on top of the page; the system
 +        // bar must not float over them.
 +        const overlayOpen = !!document.querySelector(
-+            '.mat-mdc-dialog-container, .mat-bottom-sheet-container, app-ios-category-sheet, app-audio-sync-window, .d7m-sheet'
++            '.mat-mdc-dialog-container, .mat-bottom-sheet-container, app-ios-category-sheet, app-audio-sync-window, .d7m-sheet, .player-controls__split-audio-panel .split-audio'
 +        );
 +        let active = 'none';
 +        if (!sheetOpen) {
@@ -8000,6 +8361,86 @@ index 0000000..1924511
 +                      `.app-rail a.nav-item[href$="${TAB_LINKS[id]}"]`
 +                  );
 +        target?.click();
++    });
++}
+diff --git a/apps/web/src/app/ios/ios-route-transition.ts b/apps/web/src/app/ios/ios-route-transition.ts
+new file mode 100644
+index 0000000..6dd5c4b
+--- /dev/null
++++ b/apps/web/src/app/ios/ios-route-transition.ts
+@@ -0,0 +1,74 @@
++import { inject } from '@angular/core';
++import { ActivatedRouteSnapshot, Router, ViewTransitionInfo } from '@angular/router';
++
++/**
++ * iPhone app: page changes move like UIKit's navigation controller.
++ *  - going deeper (a title, a category, a setting) pushes the new page in from the right while the old
++ *    one slides back a third of the way and dims;
++ *  - going back reverses that;
++ *  - switching tabs cross-fades (a tab bar never slides pages).
++ * The motion itself is CSS (`::view-transition-*` in _ios-mock.scss); this only decides which of the
++ * three it is. Anything else (desktop, reduced motion, only a query changed, the player on screen, or a
++ * back swipe the system already animated) is not animated here.
++ */
++const TABS = ['dashboard', 'vod', 'series', 'live', 'search', 'sources', 'global-favorites', 'global-recent'];
++
++/** A touch that started at the very left edge: the system's own back swipe, which draws its own motion. */
++let edgeSwipeAt = 0;
++if (typeof document !== 'undefined') {
++    document.addEventListener(
++        'touchstart',
++        (event) => {
++            const x = event.touches[0]?.clientX ?? 99;
++            if (x < 28) edgeSwipeAt = Date.now();
++        },
++        { capture: true, passive: true }
++    );
++}
++
++/** The URL segments of the active route: Angular hands over the root, so walk down the first children. */
++function pathOf(snapshot: ActivatedRouteSnapshot): string[] {
++    const parts: string[] = [];
++    let step: ActivatedRouteSnapshot | null = snapshot;
++    while (step) {
++        for (const segment of step.url) parts.push(segment.path);
++        step = step.firstChild;
++    }
++    return parts;
++}
++
++/** The part of the path after the workspace/playlist ids: ['vod', 'category', '12']. */
++function sectionOf(parts: string[]): string[] {
++    const at = parts.findIndex((p) => TABS.includes(p) || p === 'settings');
++    return at < 0 ? parts : parts.slice(at);
++}
++
++export function iosViewTransition(info: ViewTransitionInfo): void {
++    const html = document.documentElement;
++    const router = inject(Router);
++    const skip = () => info.transition.skipTransition();
++    if (!html.classList.contains('d7t-ios')) return skip();
++    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return skip();
++    if (document.querySelector('.d7t-fullscreen') || html.classList.contains('d7t-has-fullscreen')) return skip();
++    // The native picture sits under the page and does not slide: with it on screen the page cross-fades.
++    const hasPlayer = !!document.querySelector('.embedded-mpv-player__viewport');
++
++    const from = sectionOf(pathOf(info.from));
++    const to = sectionOf(pathOf(info.to));
++    if (from.join('/') === to.join('/')) return skip();
++
++    const popstate = router.getCurrentNavigation()?.trigger === 'popstate';
++    if (popstate && Date.now() - edgeSwipeAt < 1500) return skip();
++
++    let kind: 'push' | 'pop' | 'fade';
++    if (hasPlayer) kind = 'fade';
++    else if (popstate) kind = 'pop';
++    else if (from[0] !== to[0] && to.length <= 1 && from.length <= 1) kind = 'fade';
++    else if (to.length < from.length) kind = 'pop';
++    else kind = 'push';
++
++    html.dataset['d7tNav'] = kind;
++    void info.transition.finished.finally(() => {
++        delete html.dataset['d7tNav'];
 +    });
 +}
 diff --git a/apps/web/src/app/ios/ios-touch.ts b/apps/web/src/app/ios/ios-touch.ts

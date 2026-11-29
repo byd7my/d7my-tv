@@ -132,6 +132,23 @@ if (!src.includes('d7tRawShot')) {
   changed = true;
 }
 
+
+// Fourth patch: the progress timer only ran while playing, so a paused session (a frozen side of the
+// two-channel sync) reported no cache growth and every freeze was judged "cache stopped growing" after
+// 3 s. A paused session now keeps reporting, so the freeze can see its cache fill.
+if (!src.includes('d7tKeepProgressWhenPaused')) {
+  const before = '    case "playing", "loading", "buffering":\n      startProgressTimer()\n    default:\n      stopProgressTimer()\n    }';
+  if (!src.includes(before)) {
+    console.error('expo-mpv patch 4: anchor not found');
+    process.exit(1);
+  }
+  src = src.replace(
+    before,
+    '    case "playing", "loading", "buffering", "paused": // d7tKeepProgressWhenPaused\n      startProgressTimer()\n    default:\n      stopProgressTimer()\n    }'
+  );
+  changed = true;
+}
+
 if (changed) {
   fs.writeFileSync(file, src);
   console.log('expo-mpv patched');

@@ -82,6 +82,8 @@ final class D7TWebView: ExpoView, WKURLSchemeHandler {
     view.scrollView.backgroundColor = .clear
     view.scrollView.contentInsetAdjustmentBehavior = .never
     view.scrollView.bounces = false
+    // The system's own edge swipe goes back through the page's history, with its real parallax.
+    view.allowsBackForwardNavigationGestures = true
     view.scrollView.pinchGestureRecognizer?.isEnabled = false
     // The page must never be zoomed (rotating the phone could leave it ~6 % zoomed in).
     view.scrollView.minimumZoomScale = 1
