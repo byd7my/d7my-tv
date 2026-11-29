@@ -3203,6 +3203,683 @@ index 0000000..404e926
 +        color: #ff453a !important;
 +    }
 +}
+diff --git a/apps/web/src/_ios-polish.scss b/apps/web/src/_ios-polish.scss
+new file mode 100644
+index 0000000..6c52998
+--- /dev/null
++++ b/apps/web/src/_ios-polish.scss
+@@ -0,0 +1,671 @@
++// ═════════════ iPhone polish pass (full audit, Nov 2026) ═════════════
++// Everything here is phone-only. Kept in one file so the whole pass can be reviewed together.
++@media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
++    // ── Back buttons: one style everywhere (44 pt circle, chevron, 14 pt from the edge) ──────────
++    html.d7t-ios.d7t-ios body .header-back,
++    html.d7t-ios.d7t-ios body .ios-added__back {
++        width: 44px !important;
++        height: 44px !important;
++        min-width: 44px !important;
++        padding: 0 !important;
++        border-radius: 50% !important;
++        background: rgba(255, 255, 255, 0.12) !important;
++        color: #fff !important;
++        display: inline-grid !important;
++        place-items: center;
++    }
++
++    html.d7t-ios.d7t-ios body .header-back {
++        margin-left: 14px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .header-back mat-icon {
++        font-size: 0 !important;
++        width: 22px !important;
++        height: 22px !important;
++        background: currentColor;
++        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 5l-7 7 7 7' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
++        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 5l-7 7 7 7' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
++    }
++
++    // ── Touch targets: every control answers a 44 × 44 pt hit area (visual size unchanged) ───────
++    html.d7t-ios.d7t-ios body :is(
++            .ios-browse__genre,
++            .ios-browse__source-pill,
++            a.rail__see-all,
++            .ios-browse a[class*='see-all'],
++            .season-tabs__pill,
++            .episode-item__action,
++            .settings-stepper__button,
++            .player-controls__audio-pill,
++            [player-controls-settings-button],
++            .ios-search__scope,
++            .ios-pill,
++            .ios-live-title,
++            .meta-chip__facet,
++            .title-results__filter-chip,
++            .provider-sync__button,
++            .icon-btn,
++            .sources-add-ios,
++            .ios-home-top__search,
++            .theme-switcher__option
++        ) {
++        position: relative;
++    }
++
++    html.d7t-ios.d7t-ios body :is(
++            .ios-browse__genre,
++            .ios-browse__source-pill,
++            a.rail__see-all,
++            .season-tabs__pill,
++            .episode-item__action,
++            .settings-stepper__button,
++            .player-controls__audio-pill,
++            [player-controls-settings-button],
++            .ios-search__scope,
++            .ios-pill,
++            .ios-live-title,
++            .meta-chip__facet,
++            .title-results__filter-chip,
++            .provider-sync__button,
++            .icon-btn,
++            .sources-add-ios,
++            .ios-home-top__search,
++            .theme-switcher__option
++        )::after {
++        content: '';
++        position: absolute;
++        left: 50%;
++        top: 50%;
++        width: max(100%, 44px);
++        height: max(100%, 44px);
++        transform: translate(-50%, -50%);
++    }
++
++    // ── Switches: 51 × 31, thumb never leaves the track, 44 pt touch height ──────────────────────
++    html.d7t-ios.d7t-ios body .mat-mdc-slide-toggle {
++        --mat-slide-toggle-track-width: 51px;
++        --mat-slide-toggle-track-height: 31px;
++        --mat-slide-toggle-track-shape: 16px;
++        --mat-slide-toggle-unselected-track-outline-width: 0px;
++        --mat-slide-toggle-unselected-track-outline-color: transparent;
++        --mat-slide-toggle-unselected-hover-track-outline-color: transparent;
++        --mat-slide-toggle-unselected-focus-track-outline-color: transparent;
++        --mat-slide-toggle-unselected-pressed-track-outline-color: transparent;
++        --mat-slide-toggle-selected-handle-horizontal-margin: 0 2px;
++        --mat-slide-toggle-unselected-handle-horizontal-margin: 0 2px;
++        --mat-slide-toggle-with-icon-handle-size: 27px;
++        --mdc-switch-track-width: 51px;
++        --mdc-switch-track-height: 31px;
++        --mdc-switch-selected-handle-width: 27px;
++        --mdc-switch-selected-handle-height: 27px;
++        --mdc-switch-unselected-handle-width: 27px;
++        --mdc-switch-unselected-handle-height: 27px;
++        --mdc-switch-unselected-track-color: rgba(120, 120, 128, 0.32);
++        --mdc-switch-unselected-hover-track-color: rgba(120, 120, 128, 0.32);
++        --mdc-switch-unselected-focus-track-color: rgba(120, 120, 128, 0.32);
++        --mdc-switch-unselected-pressed-track-color: rgba(120, 120, 128, 0.32);
++        --mdc-switch-selected-track-color: #30d158;
++        --mdc-switch-selected-hover-track-color: #30d158;
++        --mdc-switch-selected-focus-track-color: #30d158;
++        --mdc-switch-selected-pressed-track-color: #30d158;
++        --mdc-switch-unselected-handle-color: #fff;
++        --mdc-switch-selected-handle-color: #fff;
++    }
++
++    html.d7t-ios.d7t-ios body .mdc-switch {
++        width: 51px;
++        height: 31px;
++    }
++
++    html.d7t-ios.d7t-ios body .mdc-switch .mdc-switch__track {
++        width: 51px !important;
++        height: 31px !important;
++        border-radius: 16px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .mdc-switch .mdc-switch__track::before,
++    html.d7t-ios.d7t-ios body .mdc-switch .mdc-switch__track::after {
++        border: 0 !important;
++        border-radius: 16px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .mdc-switch .mat-mdc-slide-toggle-touch-target {
++        width: 60px;
++        height: 44px;
++    }
++
++    // ── Dashboard: a source is added but nothing to show yet ─────────────────────────────────────
++    html.d7t-ios.d7t-ios .ios-home-empty {
++        display: none;
++    }
++
++    html.d7t-ios.d7t-ios .rails-page:not(:has(lib-dashboard-hero:not(:empty), lib-dashboard-rail:not(:empty), lib-dashboard-rail-skeleton:not(:empty))) .ios-home-empty {
++        display: flex;
++        flex-direction: column;
++        align-items: center;
++        gap: 8px;
++        margin: 22vh 32px 0;
++        text-align: center;
++    }
++
++    html.d7t-ios.d7t-ios .ios-home-empty__title {
++        margin: 0;
++        font-size: 22px;
++        font-weight: 700;
++        color: #fff;
++    }
++
++    html.d7t-ios.d7t-ios .ios-home-empty__body {
++        margin: 0;
++        font-size: 15px;
++        line-height: 1.4;
++        color: rgba(235, 235, 245, 0.6);
++    }
++
++    html.d7t-ios.d7t-ios .ios-home-empty__cta {
++        margin-top: 12px;
++        height: 44px;
++        padding: 0 28px;
++        border: 0;
++        border-radius: 999px;
++        background: #fff;
++        color: #000;
++        font-size: 17px;
++        font-weight: 600;
++    }
++
++    // ── Contrast ─────────────────────────────────────────────────────────────────────────────────
++    html.d7t-ios.d7t-ios body .epg-placeholder,
++    html.d7t-ios.d7t-ios body .channel-details .channel-epg {
++        color: rgba(235, 235, 245, 0.62) !important;
++    }
++
++    // ── Add source forms ─────────────────────────────────────────────────────────────────────────
++    html.d7t-ios.d7t-ios .apd--ios .apd-connection-notice {
++        box-sizing: border-box;
++        width: 100%;
++        max-width: 100%;
++        margin: 8px 0 12px;
++    }
++
++    html.d7t-ios.d7t-ios .apd--ios [appDialogFooter] .mat-mdc-unelevated-button[disabled] {
++        opacity: 1;
++        background: rgba(255, 255, 255, 0.16) !important;
++        color: rgba(255, 255, 255, 0.45) !important;
++    }
++
++    html.d7t-ios.d7t-ios .apd--ios[data-step='form'] [appDialogFooter]:has(.mat-mdc-unelevated-button[disabled])::before {
++        content: 'Fill in the fields marked * to continue';
++        display: block;
++        margin: 0 0 8px;
++        text-align: center;
++        font-size: 13px;
++        color: rgba(235, 235, 245, 0.55);
++    }
++
++    // The "credentials are sent to the backend" disclosure: a quiet info row, not a stray arrow.
++    html.d7t-ios.d7t-ios .apd--ios .url-server-info {
++        margin: 12px 0 0;
++        padding: 12px 14px;
++        border-radius: 12px;
++        background: rgba(255, 255, 255, 0.06);
++        font-size: 13px;
++        line-height: 1.4;
++        color: rgba(235, 235, 245, 0.7);
++    }
++
++    html.d7t-ios.d7t-ios .apd--ios .url-server-info summary {
++        display: flex;
++        gap: 10px;
++        align-items: flex-start;
++        list-style: none;
++        cursor: pointer;
++    }
++
++    html.d7t-ios.d7t-ios .apd--ios .url-server-info summary::-webkit-details-marker {
++        display: none;
++    }
++
++    html.d7t-ios.d7t-ios .apd--ios .url-server-info summary::before {
++        content: 'i';
++        flex: none;
++        width: 18px;
++        height: 18px;
++        margin-top: 1px;
++        border-radius: 50%;
++        background: rgba(10, 132, 255, 0.9);
++        color: #fff;
++        font-size: 12px;
++        font-weight: 700;
++        line-height: 18px;
++        text-align: center;
++    }
++
++    // "Import the programme guide": a real switch instead of a Material checkbox.
++    html.d7t-ios.d7t-ios .apd--ios .apd-epg-option .mat-mdc-checkbox .mdc-form-field {
++        display: flex;
++        flex-direction: row-reverse;
++        justify-content: space-between;
++        align-items: center;
++        gap: 14px;
++        width: 100%;
++    }
++
++    html.d7t-ios.d7t-ios .apd--ios .apd-epg-option .mat-mdc-checkbox .mdc-checkbox {
++        flex: none;
++        position: relative;
++        width: 51px;
++        height: 31px;
++        margin: 0;
++        padding: 0;
++        border-radius: 16px;
++        background: rgba(120, 120, 128, 0.32);
++        transition: background 0.2s;
++    }
++
++    html.d7t-ios.d7t-ios .apd--ios .apd-epg-option .mat-mdc-checkbox .mdc-checkbox__background,
++    html.d7t-ios.d7t-ios .apd--ios .apd-epg-option .mat-mdc-checkbox .mdc-checkbox__ripple,
++    html.d7t-ios.d7t-ios .apd--ios .apd-epg-option .mat-mdc-checkbox .mat-mdc-checkbox-ripple,
++    html.d7t-ios.d7t-ios .apd--ios .apd-epg-option .mat-mdc-checkbox .mdc-checkbox__mixedmark {
++        display: none !important;
++    }
++
++    html.d7t-ios.d7t-ios .apd--ios .apd-epg-option .mat-mdc-checkbox .mdc-checkbox .mdc-checkbox__native-control {
++        inset: 0;
++        width: 100%;
++        height: 100%;
++    }
++
++    html.d7t-ios.d7t-ios .apd--ios .apd-epg-option .mat-mdc-checkbox .mdc-checkbox::after {
++        content: '';
++        position: absolute;
++        top: 2px;
++        left: 2px;
++        width: 27px;
++        height: 27px;
++        border-radius: 50%;
++        background: #fff;
++        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
++        transition: transform 0.2s;
++        pointer-events: none;
++    }
++
++    html.d7t-ios.d7t-ios .apd--ios .apd-epg-option .mat-mdc-checkbox.mat-mdc-checkbox-checked .mdc-checkbox {
++        background: #30d158;
++    }
++
++    html.d7t-ios.d7t-ios .apd--ios .apd-epg-option .mat-mdc-checkbox.mat-mdc-checkbox-checked .mdc-checkbox::after {
++        transform: translateX(20px);
++    }
++
++    html.d7t-ios.d7t-ios .apd--ios .apd-epg-option .mat-mdc-checkbox label {
++        flex: 1;
++        padding: 0;
++        color: #fff;
++        font-size: 17px;
++    }
++
++    // ── Error views: white text on blue, dark text on white, nothing black on blue ──────────────
++    html.d7t-ios.d7t-ios body .error-view button {
++        --mdc-filled-button-label-text-color: #fff;
++        --mdc-outlined-button-label-text-color: #fff;
++        --mdc-text-button-label-text-color: #fff;
++        --mdc-protected-button-label-text-color: #fff;
++        --mat-filled-button-label-text-color: #fff;
++        --mat-outlined-button-label-text-color: #fff;
++        --mat-text-button-label-text-color: #fff;
++        --mat-protected-button-label-text-color: #fff;
++    }
++
++    html.d7t-ios.d7t-ios body .error-view button .mdc-button__label,
++    html.d7t-ios.d7t-ios body .error-view button .mat-icon {
++        color: inherit !important;
++    }
++
++    html.d7t-ios.d7t-ios body .error-view__actions button:first-child {
++        background: rgba(255, 255, 255, 0.1) !important;
++        --mdc-filled-button-container-color: rgba(255, 255, 255, 0.1);
++        --mat-filled-button-container-color: rgba(255, 255, 255, 0.1);
++    }
++
++    // The one primary action of an error screen (Retry): blue, same size as its neighbours.
++    html.d7t-ios.d7t-ios body .xtream-content-gate__actions {
++        display: flex;
++        justify-content: center;
++        width: 100%;
++        margin-top: 10px;
++    }
++
++    html.d7t-ios.d7t-ios body .xtream-content-gate__actions button {
++        --mdc-filled-button-container-color: #0a84ff;
++        --mdc-filled-button-label-text-color: #fff;
++        --mat-filled-button-container-color: #0a84ff;
++        --mat-filled-button-label-text-color: #fff;
++        width: 100%;
++        max-width: 340px;
++        height: 50px;
++        border-radius: 14px !important;
++        background: #0a84ff !important;
++        color: #fff !important;
++        font-size: 17px;
++        font-weight: 600;
++    }
++
++    // ── Phone scrollers never reserve a scrollbar gutter (it left a 6 pt strip beside hero pages) ──
++    html.d7t-ios.d7t-ios *,
++    html.d7t-ios.d7t-ios *::before,
++    html.d7t-ios.d7t-ios *::after {
++        scrollbar-width: none;
++    }
++
++    html.d7t-ios.d7t-ios ::-webkit-scrollbar {
++        display: none;
++        width: 0;
++        height: 0;
++    }
++
++    // ── Inline player header (series / movie while playing): clears the back button and the status bar ──
++    html.d7t-ios.d7t-ios body .player-shell__header {
++        box-sizing: border-box;
++        min-height: 108px;
++        padding: 60px 14px 8px 96px !important;
++    }
++
++    html.d7t-ios.d7t-ios body .player-shell__title-row {
++        display: flex;
++        align-items: center;
++        gap: 8px;
++        min-height: 44px;
++    }
++
++    html.d7t-ios.d7t-ios body .player-shell__heading {
++        flex: 1;
++        min-width: 0;
++    }
++
++    html.d7t-ios.d7t-ios body .player-shell__eyebrow {
++        display: none;
++    }
++
++    html.d7t-ios.d7t-ios body .player-shell__title {
++        margin: 0;
++        overflow: hidden;
++        text-overflow: ellipsis;
++        white-space: nowrap;
++        font-size: 17px;
++        font-weight: 600;
++        line-height: 1.3;
++    }
++
++    html.d7t-ios.d7t-ios body .player-shell__episode-meta {
++        font-weight: 400;
++        color: rgba(235, 235, 245, 0.6);
++    }
++
++    html.d7t-ios.d7t-ios body .player-shell__actions {
++        flex: none;
++        display: flex;
++        align-items: center;
++        gap: 6px;
++    }
++
++    html.d7t-ios.d7t-ios body .player-shell__actions button[mat-flat-button],
++    html.d7t-ios.d7t-ios body .player-shell__actions button.mat-mdc-unelevated-button {
++        width: 44px;
++        min-width: 44px;
++        height: 44px;
++        padding: 0;
++        border-radius: 50%;
++        background: rgba(255, 255, 255, 0.12) !important;
++        color: #fff !important;
++        font-size: 0;
++    }
++
++    html.d7t-ios.d7t-ios body .player-shell__actions button[mat-flat-button] .mat-icon {
++        margin: 0;
++        width: 22px;
++        height: 22px;
++        font-size: 22px;
++        color: #fff;
++    }
++
++    // ── Welcome (first launch): brand, one clear action, features as a grouped list ───────────────
++    html.d7t-ios.d7t-ios .welcome-dashboard {
++        display: flex !important;
++        flex-direction: column !important;
++        align-items: center !important;
++        padding: 96px 16px 120px !important;
++        height: 100% !important;
++        overflow-x: hidden !important;
++        overflow-y: auto !important;
++    }
++
++    html.d7t-ios.d7t-ios .welcome-dashboard__hero {
++        display: flex !important;
++        flex-direction: column !important;
++        align-items: center !important;
++        gap: 8px !important;
++        padding-top: 0 !important;
++        text-align: center !important;
++    }
++
++    html.d7t-ios.d7t-ios .welcome-dashboard__illustration-container {
++        position: static !important;
++        transform: none !important;
++        width: 92px !important;
++        height: 92px !important;
++        margin: 0 0 8px !important;
++    }
++
++    html.d7t-ios.d7t-ios .welcome-dashboard__illustration {
++        width: 100% !important;
++        height: 100% !important;
++    }
++
++    html.d7t-ios.d7t-ios .welcome-dashboard__title {
++        margin: 0 !important;
++        background: none !important;
++        -webkit-text-fill-color: #fff !important;
++        color: #fff !important;
++        font-size: 30px !important;
++        font-weight: 800 !important;
++        letter-spacing: -0.02em !important;
++    }
++
++    html.d7t-ios.d7t-ios .welcome-dashboard__tagline {
++        margin: 0 !important;
++        font-size: 17px !important;
++        color: rgba(235, 235, 245, 0.82) !important;
++    }
++
++    html.d7t-ios.d7t-ios .welcome-dashboard__description {
++        max-width: 320px !important;
++        margin: 0 !important;
++        font-size: 15px !important;
++        line-height: 1.4 !important;
++        color: rgba(235, 235, 245, 0.6) !important;
++    }
++
++    html.d7t-ios.d7t-ios .welcome-dashboard__cta {
++        height: 50px !important;
++        margin-top: 14px !important;
++        padding: 0 28px !important;
++        border-radius: 999px !important;
++        background: #fff !important;
++        color: #000 !important;
++        font-size: 17px !important;
++        font-weight: 600 !important;
++    }
++
++    html.d7t-ios.d7t-ios .welcome-dashboard__cards {
++        display: block !important;
++        width: 100% !important;
++        margin: 28px 0 0 !important;
++        padding: 0 !important;
++        list-style: none !important;
++        border-radius: 18px !important;
++        background: #17171c !important;
++        height: auto !important;
++        max-height: none !important;
++        overflow: hidden !important;
++        flex: none !important;
++            height: auto !important;
++        max-height: none !important;
++        flex: none !important;
++}
++
++    html.d7t-ios.d7t-ios .welcome-dashboard .feature-card {
++        display: grid !important;
++        grid-template-columns: 44px minmax(0, 1fr) !important;
++        column-gap: 14px !important;
++        align-items: center !important;
++        width: auto !important;
++        min-height: 0 !important;
++        margin: 0 !important;
++        padding: 12px 14px !important;
++        border: 0 !important;
++        border-radius: 0 !important;
++        background: transparent !important;
++        box-shadow: none !important;
++        transform: none !important;
++        rotate: none !important;
++        animation: none !important;
++        text-align: left !important;
++    }
++
++    html.d7t-ios.d7t-ios .welcome-dashboard .feature-card + .feature-card {
++        border-top: 0.5px solid rgba(255, 255, 255, 0.08) !important;
++    }
++
++    html.d7t-ios.d7t-ios .welcome-dashboard .feature-card__icon-wrap {
++        grid-row: 1 / span 2 !important;
++        width: 44px !important;
++        height: 44px !important;
++        margin: 0 !important;
++        border-radius: 10px !important;
++        background: rgba(10, 132, 255, 0.16) !important;
++    }
++
++    html.d7t-ios.d7t-ios .welcome-dashboard .feature-card__title {
++        grid-column: 2 !important;
++        margin: 0 !important;
++        font-size: 16px !important;
++        font-weight: 600 !important;
++        color: #fff !important;
++        hyphens: none !important;
++        overflow-wrap: normal !important;
++        text-align: left !important;
++    }
++
++    html.d7t-ios.d7t-ios .welcome-dashboard .feature-card__desc {
++        grid-column: 2 !important;
++        margin: 2px 0 0 !important;
++        font-size: 13px !important;
++        line-height: 1.35 !important;
++        color: rgba(235, 235, 245, 0.6) !important;
++        text-align: left !important;
++    }
++
++    // ── Discover: black like every other page, normal margins ────────────────────────────────────
++    html.d7t-ios.d7t-ios .discover-view {
++        background: #000 !important;
++        padding: 0 16px 120px !important;
++    }
++
++    html.d7t-ios.d7t-ios .discover-view__header {
++        margin-left: 0 !important;
++        margin-right: 0 !important;
++    }
++
++    // ── Segmented controls: the same white-pill look as Search and Favorites ─────────────────────
++    html.d7t-ios.d7t-ios body .theme-switcher {
++        padding: 2px;
++        border: 0 !important;
++        border-radius: 10px;
++        background: rgba(118, 118, 128, 0.24) !important;
++    }
++
++    html.d7t-ios.d7t-ios body .theme-switcher__option {
++        height: 32px;
++        border-radius: 8px;
++        color: #fff;
++        font-size: 14px;
++        font-weight: 600;
++    }
++
++    html.d7t-ios.d7t-ios body .theme-switcher__option--selected {
++        background: #fff !important;
++        color: #000 !important;
++    }
++
++    // ── Rows with a picker: the value gets the room, nothing ends in "…" ─────────────────────────
++    html.d7t-ios.d7t-ios .settings-group .setting-item:has(mat-select) {
++        grid-template-columns: auto minmax(0, 1fr) !important;
++    }
++
++    html.d7t-ios.d7t-ios .settings-group .setting-item:has(mat-select) .setting-item__control {
++        justify-self: end;
++        min-width: 0;
++        max-width: 100%;
++    }
++
++    html.d7t-ios.d7t-ios .settings-group .setting-item:has(mat-select) .mat-mdc-select-value {
++        text-align: right;
++    }
++
++    html.d7t-ios.d7t-ios .settings-group .setting-item:has(mat-select) .mat-mdc-select-value-text {
++        white-space: normal;
++    }
++
++    // Landscape shows the section list beside the page: no second big "Settings" title.
++    @media (orientation: landscape) {
++        html.d7t-ios.d7t-ios .ios-index__title {
++            display: none;
++        }
++    }
++
++    // ── Detail hero: the fade covers the whole picture and ends in the page's own black (no band, no seam) ──
++    // The backdrop and its fade run the full height of the hero and end in the page's own black.
++    html.d7t-ios.d7t-ios body .shell__hero .hero__backdrop,
++    html.d7t-ios.d7t-ios body .shell__hero .hero__vignette {
++        inset: 0 !important;
++        height: 100% !important;
++        overflow: hidden;
++    }
++
++    html.d7t-ios.d7t-ios body .shell__hero .hero__vignette {
++        background: linear-gradient(
++            rgba(0, 0, 0, 0.4),
++            rgba(0, 0, 0, 0) 26%,
++            rgba(0, 0, 0, 0.5) 58%,
++            #000 92%
++        ) !important;
++    }
++
++    html.d7t-ios.d7t-ios body .hero.hero--compact,
++    html.d7t-ios.d7t-ios body .shell__hero-inner {
++        background: #000;
++    }
++
++    // ── Categories sheet: grabber, and every label on the same left edge ──────────────────────────
++    html.d7t-ios.d7t-ios body .ios-sheet__header {
++        position: relative;
++    }
++
++    html.d7t-ios.d7t-ios body .ios-sheet__header::before {
++        content: '';
++        position: absolute;
++        top: 8px;
++        left: 50%;
++        width: 36px;
++        height: 5px;
++        margin-left: -18px;
++        border-radius: 3px;
++        background: rgba(235, 235, 245, 0.3);
++    }
++
++    html.d7t-ios.d7t-ios body .ios-sheet .category-item:not(:has(mat-icon, svg)) {
++        padding-left: 40px !important;
++    }
++}
 diff --git a/apps/web/src/_ios-shell.scss b/apps/web/src/_ios-shell.scss
 new file mode 100644
 index 0000000..7feaf7c
@@ -7296,6 +7973,77 @@ index 0000000..73e6ac9
 +export function getD7tNative(): D7tNativeBridge | undefined {
 +    return typeof window === 'undefined' ? undefined : window.d7tNative;
 +}
+diff --git a/apps/web/src/app/ios/ios-feel.ts b/apps/web/src/app/ios/ios-feel.ts
+new file mode 100644
+index 0000000..29341bd
+--- /dev/null
++++ b/apps/web/src/app/ios/ios-feel.ts
+@@ -0,0 +1,65 @@
++type Native = {
++    call(method: string, args?: unknown): Promise<unknown>;
++    on(event: string, handler: (payload: unknown) => void): () => void;
++};
++
++const native = (): Native | undefined =>
++    typeof window === 'undefined'
++        ? undefined
++        : (window as unknown as { d7tNative?: Native }).d7tNative;
++
++/** A short system tap (selection / light / success). Never throws; does nothing outside the phone app. */
++export function iosHaptic(style: 'selection' | 'light' | 'success' = 'selection'): void {
++    native()?.call('ui.haptic', { style }).catch(() => undefined);
++}
++
++const TOGGLE_SELECTOR = [
++    '.mat-mdc-slide-toggle button',
++    '.mat-button-toggle-button',
++    '.theme-switcher__option',
++    '.ios-seg__option',
++    '[role="switch"]',
++    '[role="tab"]',
++    '[data-haptic]',
++    'button[aria-label*="avorite" i]',
++    'button[aria-label*="Pin" i]',
++].join(',');
++
++/**
++ * Phone only: a light tap under the finger for switches, segmented controls and favourites, and the
++ * system's Dynamic Type size applied to page text (capped by the app so layouts still fit).
++ */
++export function installIosFeel(): void {
++    const n = native();
++    if (!n) return;
++
++    document.addEventListener(
++        'click',
++        (event) => {
++            const target = event.target as Element | null;
++            const el = target?.closest?.(TOGGLE_SELECTOR);
++            if (el && !(el as HTMLButtonElement).disabled) {
++                iosHaptic('selection');
++                return;
++            }
++            // Heart / star buttons are icon-only: recognise them by their icon.
++            const button = target?.closest?.('button');
++            const icon = button?.querySelector('mat-icon')?.textContent?.trim() ?? '';
++            if (/^(favorite|favorite_border|star|star_border|bookmark|bookmark_border)$/.test(icon)) {
++                iosHaptic('light');
++            }
++        },
++        { capture: true, passive: true }
++    );
++
++    const apply = (value: unknown) => {
++        const scale = typeof value === 'number' && value > 0 ? value : 1;
++        // WebKit's own text-size-adjust scales text only, which is what Dynamic Type asks for.
++        document.documentElement.style.setProperty(
++            '-webkit-text-size-adjust',
++            `${Math.round(scale * 100)}%`
++        );
++    };
++    n.call('ui.textScale').then(apply).catch(() => undefined);
++    n.on('textScale', apply);
++}
 diff --git a/apps/web/src/app/ios/ios-fullscreen.ts b/apps/web/src/app/ios/ios-fullscreen.ts
 new file mode 100644
 index 0000000..2dd8486
@@ -8531,10 +9279,10 @@ index 0000000..431a44d
 +}
 diff --git a/apps/web/src/app/ios/ios-update-card.component.ts b/apps/web/src/app/ios/ios-update-card.component.ts
 new file mode 100644
-index 0000000..26a9064
+index 0000000..6624f71
 --- /dev/null
 +++ b/apps/web/src/app/ios/ios-update-card.component.ts
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,128 @@
 +import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 +import { DatePipe } from '@angular/common';
 +import { IosUpdateService } from './ios-update.service';
@@ -8551,7 +9299,7 @@ index 0000000..26a9064
 +        @if (update.available) {
 +            <div class="ios-update" data-test-id="ios-update-card">
 +                <div class="ios-update__row">
-+                    <span class="ios-update__label">Version</span>
++                    <span class="ios-update__label">Web build</span>
 +                    <span class="ios-update__value">{{ update.running() || '—' }}</span>
 +                </div>
 +                <button
@@ -8608,6 +9356,7 @@ index 0000000..26a9064
 +            justify-content: space-between;
 +            gap: 12px;
 +            width: 100%;
++            box-sizing: border-box;
 +            min-height: 48px;
 +            padding: 0 16px;
 +            border: 0;
@@ -8621,6 +9370,10 @@ index 0000000..26a9064
 +            border-top: 0.5px solid rgba(255, 255, 255, 0.12);
 +        }
 +        .ios-update__value {
++            min-width: 0;
++            overflow: hidden;
++            text-overflow: ellipsis;
++            white-space: nowrap;
 +            color: rgba(235, 235, 245, 0.6);
 +            font-variant-numeric: tabular-nums;
 +        }
@@ -11886,6 +12639,27 @@ index 0000000..0c8ed87
 +    /** Counts every end of a freeze: readers drop what they smoothed. */
 +    epoch: number;
 +}
+diff --git a/apps/web/src/app/services/settings.service.ts b/apps/web/src/app/services/settings.service.ts
+index 7a20f8f..7f25f31 100644
+--- a/apps/web/src/app/services/settings.service.ts
++++ b/apps/web/src/app/services/settings.service.ts
+@@ -105,7 +105,15 @@ export class SettingsService {
+     }
+ 
+     private applyResolvedTheme(selectedTheme: Theme): void {
+-        const preset = resolveThemePreset(selectedTheme);
++        let preset = resolveThemePreset(selectedTheme);
++        // The iPhone app is dark only (the native shell is locked to dark): a
++        // saved light theme would turn one page light over a black app.
++        if (
++            preset.mode === 'light' &&
++            document.documentElement.classList.contains('d7t-ios')
++        ) {
++            preset = resolveThemePreset(Theme.BlackOledTheme);
++        }
+         document.body.dataset['appTheme'] = preset.id;
+         // Shared component styles, including the resize handles, use an
+         // explicit .light-theme selector for their light-mode overrides.
 diff --git a/apps/web/src/app/settings/ios-settings-index.component.ts b/apps/web/src/app/settings/ios-settings-index.component.ts
 new file mode 100644
 index 0000000..9d4312b
@@ -12379,7 +13153,7 @@ index 0000000..b298213
 +    }
 +}
 diff --git a/apps/web/src/app/settings/settings.component.html b/apps/web/src/app/settings/settings.component.html
-index 7c854f6..02785ec 100644
+index 7c854f6..b5c364e 100644
 --- a/apps/web/src/app/settings/settings.component.html
 +++ b/apps/web/src/app/settings/settings.component.html
 @@ -62,6 +62,12 @@
@@ -12405,13 +13179,34 @@ index 7c854f6..02785ec 100644
                          <app-settings-about-section
                              [isDesktop]="isDesktop"
                              [form]="settingsForm"
+@@ -220,7 +229,7 @@
+              whichever section page — and vanishes once saved or discarded.
+              It floats over the content column and counts the staged
+              changes; the navigation marks the pages they are on. -->
+-        @if (!settingsForm.pristine) {
++        @if (!settingsForm.pristine && (!isIosApp || !settingsForm.valid)) {
+             <footer class="unsaved-bar" data-test-id="settings-unsaved-bar">
+                 <span class="unsaved-bar__dot" aria-hidden="true"></span>
+                 <span
 diff --git a/apps/web/src/app/settings/settings.component.ts b/apps/web/src/app/settings/settings.component.ts
-index 9108ca4..5899000 100644
+index 9108ca4..0a49888 100644
 --- a/apps/web/src/app/settings/settings.component.ts
 +++ b/apps/web/src/app/settings/settings.component.ts
-@@ -39,6 +39,8 @@ import {
+@@ -16,7 +16,7 @@ import {
+     ViewEncapsulation,
+     ChangeDetectionStrategy,
+ } from '@angular/core';
+-import { toSignal } from '@angular/core/rxjs-interop';
++import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+ import { ReactiveFormsModule } from '@angular/forms';
+ import { MatButtonModule } from '@angular/material/button';
+ import { MatDialog } from '@angular/material/dialog';
+@@ -37,8 +37,10 @@ import {
+     Language,
+     StreamFormat,
  } from '@iptvnator/shared/interfaces';
- import { firstValueFrom, map } from 'rxjs';
+-import { firstValueFrom, map } from 'rxjs';
++import { debounceTime, firstValueFrom, map } from 'rxjs';
  import { BUILD_COMMIT } from '../../environments/build-commit';
 +import { IosUpdateCardComponent } from '../ios/ios-update-card.component';
 +import { IosSettingsIndexComponent } from './ios-settings-index.component';
@@ -12437,7 +13232,23 @@ index 9108ca4..5899000 100644
          MatButtonModule,
          MatIconModule,
          ReactiveFormsModule,
-@@ -257,6 +264,14 @@ export class SettingsComponent
+@@ -244,7 +251,14 @@ export class SettingsComponent
+         ? '⌘S'
+         : 'Ctrl+S';
+ 
+-    readonly themeOptions = SETTINGS_THEME_OPTIONS;
++    /** The iPhone app is dark only, so light and "System" are not offered there. */
++    readonly themeOptions = document.documentElement.classList.contains('d7t-ios')
++        ? SETTINGS_THEME_OPTIONS.filter(
++              (option) =>
++                  !!option.presetId &&
++                  !['light', 'cream'].includes(option.presetId)
++          )
++        : SETTINGS_THEME_OPTIONS;
+     readonly coverSizeOptions = SETTINGS_COVER_SIZE_OPTIONS;
+     readonly startupBehaviorOptions = SETTINGS_STARTUP_BEHAVIOR_OPTIONS;
+     readonly startupWindowModeOptions = SETTINGS_STARTUP_WINDOW_MODE_OPTIONS;
+@@ -257,6 +271,14 @@ export class SettingsComponent
          supportsServerStorage: this.supportsServerStorage,
      });
  
@@ -12452,7 +13263,7 @@ index 9108ca4..5899000 100644
      get sectionNav(): SettingsSection[] {
          return this.sectionNavItems.filter((section) => section.visible);
      }
-@@ -273,6 +288,7 @@ export class SettingsComponent
+@@ -273,17 +295,32 @@ export class SettingsComponent
       */
      readonly activeSection = computed(() => {
          const section = this.sectionParam();
@@ -12460,7 +13271,24 @@ index 9108ca4..5899000 100644
          return section && this.isNavigableSection(section)
              ? section
              : SETTINGS_DEFAULT_SECTION;
-@@ -284,6 +300,7 @@ export class SettingsComponent
+     });
+ 
+     constructor() {
++        // iPhone: like the system Settings app, every change applies by itself.
++        // There is no Save button to hunt for; a form that cannot be saved (a
++        // required field emptied) keeps the bar so the person sees why.
++        if (this.isIosApp) {
++            this.settingsForm.valueChanges
++                .pipe(debounceTime(800), takeUntilDestroyed())
++                .subscribe(() => {
++                    if (!this.settingsForm.pristine && this.settingsForm.valid) {
++                        void this.persistSettings(true);
++                    }
++                });
++        }
++
+         // A stale or hand-typed URL (`/settings/epg` in a runtime without
+         // EPG support, `/settings/nonsense`) must not leave the address bar
          // lying about what is on screen.
          effect(() => {
              const section = this.sectionParam();
@@ -12468,7 +13296,7 @@ index 9108ca4..5899000 100644
              if (section && !this.isNavigableSection(section)) {
                  void this.router.navigate(
                      ['/workspace/settings', SETTINGS_DEFAULT_SECTION],
-@@ -292,6 +309,18 @@ export class SettingsComponent
+@@ -292,6 +329,18 @@ export class SettingsComponent
              }
          });
  
@@ -12487,7 +13315,7 @@ index 9108ca4..5899000 100644
          // Section pages share one scroll container (`main.workspace-content`);
          // without this, opening a long section, scrolling, and switching to a
          // short one strands the viewport past the new page's content. Instant
-@@ -397,6 +426,11 @@ export class SettingsComponent
+@@ -397,6 +446,11 @@ export class SettingsComponent
          this.settingsCtx.reset();
      }
  
@@ -12499,6 +13327,42 @@ index 9108ca4..5899000 100644
      /** Switches section page in place, like the sidebar links do */
      openSection(sectionId: string): void {
          void this.router.navigate(['/workspace/settings', sectionId], {
+@@ -433,6 +487,11 @@ export class SettingsComponent
+             return true;
+         }
+ 
++        // iPhone: leaving never asks; a valid form is saved on the way out.
++        if (this.isIosApp && this.settingsForm.valid) {
++            return this.persistSettings(true);
++        }
++
+         const choice = await firstValueFrom(
+             this.matDialog
+                 .open<
+@@ -461,9 +520,9 @@ export class SettingsComponent
+     }
+ 
+     /** @returns whether saved/applied settings include every current edit */
+-    private async persistSettings(): Promise<boolean> {
++    private async persistSettings(silent = false): Promise<boolean> {
+         try {
+-            await this.form.save(() => this.applyChangedSettings());
++            await this.form.save(() => this.applyChangedSettings(silent));
+             return this.settingsForm.pristine;
+         } catch (error) {
+             if (error instanceof SettingsRuntimeUpdateError) {
+@@ -497,9 +556,10 @@ export class SettingsComponent
+     /**
+      * Applies the changed settings to the app
+      */
+-    applyChangedSettings(): void {
++    applyChangedSettings(silent = false): void {
+         this.form.applySavedSettings();
+         this.epg.fetchConfiguredEpg();
++        if (silent) return;
+         this.settingsSnackbar.open(
+             this.translate.instant('SETTINGS.SETTINGS_SAVED')
+         );
 diff --git a/apps/web/src/assets/i18n/ar.json b/apps/web/src/assets/i18n/ar.json
 index d065cde..89f3137 100644
 --- a/apps/web/src/assets/i18n/ar.json
@@ -12513,9 +13377,18 @@ index d065cde..89f3137 100644
              "HERO_CONTINUE": "متابعة",
              "HERO_WATCH_LIVE": "شاهد مباشرة",
 diff --git a/apps/web/src/assets/i18n/en.json b/apps/web/src/assets/i18n/en.json
-index afb68a7..9eace24 100644
+index afb68a7..c8a4120 100644
 --- a/apps/web/src/assets/i18n/en.json
 +++ b/apps/web/src/assets/i18n/en.json
+@@ -721,7 +721,7 @@
+             "CHANGE_PIN_DESCRIPTION": "Asks for the current PIN first.",
+             "HOW_TO_LOCK": "Choosing what to lock",
+             "HOW_TO_LOCK_DESCRIPTION": "Open a source, then use “Manage categories” (the tune icon above the category list; “Manage groups” in an M3U playlist): every row has a lock toggle, and Stalker offers “Lock adult (18+)” for genres the portal flags. Right-click a category or group for a quick Lock / Unlock.",
+-            "DISCLAIMER": "This is a child lock, not a security feature: the app's data files are readable by anyone with access to this computer.",
++            "DISCLAIMER": "This is a child lock, not a security feature: the app's data files are readable by anyone with access to this device.",
+             "ENABLED_TOAST": "Parental lock enabled",
+             "DISABLED_TOAST": "Parental lock disabled",
+             "PIN_CHANGED_TOAST": "PIN changed",
 @@ -2113,6 +2113,8 @@
              "HERO_ROLE_SLIDE": "slide",
              "HERO_FAVORITE_CHANNEL": "Favorite channel",
@@ -12525,6 +13398,15 @@ index afb68a7..9eace24 100644
              "HERO_RECENTLY_ADDED": "Recently added",
              "HERO_CONTINUE": "Continue",
              "HERO_WATCH_LIVE": "Watch live",
+@@ -2398,7 +2400,7 @@
+             "NO_PLAYLISTS_TITLE": "No favorites to show",
+             "NO_PLAYLISTS_BODY": "Add a playlist to start collecting favorites from live channels, movies, and series.",
+             "NO_ITEMS_TITLE": "No favorites yet",
+-            "NO_ITEMS_BODY": "Tap the star icon on any channel, movie, or series to save it here.",
++            "NO_ITEMS_BODY": "Tap the favorite button on any channel, movie, or series to save it here.",
+             "UNKNOWN_CHANNEL": "Unknown"
+         },
+         "GLOBAL_RECENT": {
 diff --git a/apps/web/src/assets/icons/d7t-logo.png b/apps/web/src/assets/icons/d7t-logo.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..6db2d5c97b5bfa3f2b0938f4c55c9e85a1a968f6
@@ -12647,10 +13529,10 @@ index 4314d5c..06063d8 100644
              http-equiv="Content-Security-Policy"
              content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src https://www.youtube-nocookie.com; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' http: https: file: data: blob:; font-src 'self' data:; media-src 'self' http: https: file: data: blob:; connect-src 'self' http: https: ws: wss: blob: data:; worker-src 'self' blob:"
 diff --git a/apps/web/src/main.ts b/apps/web/src/main.ts
-index 4802425..bf3d4ce 100644
+index 4802425..0783467 100644
 --- a/apps/web/src/main.ts
 +++ b/apps/web/src/main.ts
-@@ -5,6 +5,16 @@ import { AppComponent } from './app/app.component';
+@@ -5,6 +5,18 @@ import { AppComponent } from './app/app.component';
  import { appConfig, getInitialLanguage } from './app/app.config';
  import { prepareSourceConnection } from '@iptvnator/services/source-sync/connection';
  import { preparePlayerLoading } from './player-loading-rollback';
@@ -12658,30 +13540,33 @@ index 4802425..bf3d4ce 100644
 +import { installIosFullscreen } from './app/ios/ios-fullscreen';
 +import { installIosNativeTabs } from './app/ios/ios-native-tabs';
 +import { installIosLongPress } from './app/ios/ios-touch';
++import { installIosFeel } from './app/ios/ios-feel';
 +
 +// iPhone app only: real mpv players behind the page (no-op everywhere else).
 +installIosMpvHost();
 +installIosFullscreen();
 +installIosNativeTabs();
 +installIosLongPress();
++installIosFeel();
  
  const restoredHref = resolveRestoredRendererRoute(
      window.location.href,
 diff --git a/apps/web/src/styles.scss b/apps/web/src/styles.scss
-index bc885dd..1e62f6a 100644
+index bc885dd..de3681d 100644
 --- a/apps/web/src/styles.scss
 +++ b/apps/web/src/styles.scss
-@@ -5,6 +5,9 @@
+@@ -5,6 +5,10 @@
  @use './settings-theme';
  @use './glass-theme';
  @use './cover-size';
 +@use './ios-shell';
 +@use './ios-lume';
 +@use './ios-mock';
++@use './ios-polish';
  
  // ─── Tailwind CSS ─────────────────────────────────────────────────────────────
  // Preflight is disabled in tailwind.config.js to avoid conflicts with
-@@ -342,3 +345,4 @@ body.dark-theme {
+@@ -342,3 +346,4 @@ body.dark-theme {
  .channel-scroll-focus:focus-visible {
      @include focus-ring.focus-ring-declarations($offset: -2px);
  }
@@ -17869,7 +18754,7 @@ index ac30095..c90537d 100644
                  return;
              }
 diff --git a/libs/ui/playback/src/lib/embedded-mpv-player/embedded-mpv-session-controller.ts b/libs/ui/playback/src/lib/embedded-mpv-player/embedded-mpv-session-controller.ts
-index 8b40b03..7c6fc59 100644
+index 8b40b03..321c7d5 100644
 --- a/libs/ui/playback/src/lib/embedded-mpv-player/embedded-mpv-session-controller.ts
 +++ b/libs/ui/playback/src/lib/embedded-mpv-player/embedded-mpv-session-controller.ts
 @@ -16,6 +16,7 @@ import {
@@ -17907,7 +18792,22 @@ index 8b40b03..7c6fc59 100644
                  ?.setEmbeddedMpvBounds(activeSessionId, bounds)
                  .catch(() => undefined);
          };
-@@ -335,9 +336,9 @@ export class EmbeddedMpvSessionController {
+@@ -200,7 +201,13 @@ export class EmbeddedMpvSessionController {
+             if (!activeSessionId || !lastSyncedBounds) {
+                 return;
+             }
+-            if (untracked(() => this.isFrameCopyEngine())) {
++            // The iPhone reports "frame-copy" to share the desktop chrome, but
++            // its video is a native view behind the page: it does NOT move with
++            // the layout, so the poll must keep running there.
++            if (
++                untracked(() => this.isFrameCopyEngine()) &&
++                getEmbeddedMpvBridge()?.platform !== 'ios'
++            ) {
+                 return;
+             }
+             if (boundsDiffer(this.boundsProvider(host), lastSyncedBounds)) {
+@@ -335,9 +342,9 @@ export class EmbeddedMpvSessionController {
  
              if (id) {
                  if (untracked(() => this.isFrameCopyEngine())) {
@@ -17919,7 +18819,7 @@ index 8b40b03..7c6fc59 100644
              }
          };
      }
-@@ -413,7 +414,7 @@ export class EmbeddedMpvSessionController {
+@@ -413,7 +420,7 @@ export class EmbeddedMpvSessionController {
              (error) =>
                  this.support.set({
                      supported: false,
@@ -17928,7 +18828,7 @@ index 8b40b03..7c6fc59 100644
                      reason:
                          error instanceof Error ? error.message : String(error),
                  })
-@@ -421,7 +422,7 @@ export class EmbeddedMpvSessionController {
+@@ -421,7 +428,7 @@ export class EmbeddedMpvSessionController {
      }
  
      private getElectronBridge(): ElectronBridge | undefined {
@@ -18883,7 +19783,7 @@ index 4171992..d654125 100644
      readonly remainingLabel?: DashboardRemainingLabel | null;
      readonly testId: string;
 diff --git a/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.html b/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.html
-index 0d6bdad..70be9d4 100644
+index 0d6bdad..55d5511 100644
 --- a/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.html
 +++ b/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.html
 @@ -8,6 +8,16 @@
@@ -18976,6 +19876,28 @@ index 0d6bdad..70be9d4 100644
              <lib-dashboard-rail-skeleton
                  aspectRatio="16 / 9"
                  testId="dashboard-recent-sources-rail-skeleton"
+@@ -180,5 +220,21 @@
+                 testId="dashboard-tmdb-trending-rail-skeleton"
+             />
+         }
++
++        <!-- iPhone app only (CSS shows it just while no hero or rail rendered). -->
++        <div class="ios-home-empty" data-test-id="ios-home-empty">
++            <p class="ios-home-empty__title">Nothing here yet</p>
++            <p class="ios-home-empty__body">
++                Watch something from Live, Movies or Series and your recent
++                titles and favorites will show up here.
++            </p>
++            <button
++                type="button"
++                class="ios-home-empty__cta"
++                (click)="openSearch()"
++            >
++                Search
++            </button>
++        </div>
+     }
+ </section>
 diff --git a/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.scss b/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.scss
 index df193cc..b7299aa 100644
 --- a/libs/workspace/dashboard/feature/src/lib/rails/workspace-dashboard-rails.component.scss

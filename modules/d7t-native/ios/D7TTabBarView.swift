@@ -119,6 +119,7 @@ final class D7TTabBarView: ExpoView, UITabBarControllerDelegate {
   func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
     guard !applyingFromWeb, let index = tabBarController.viewControllers?.firstIndex(of: viewController),
           index < ids.count else { return }
+    UISelectionFeedbackGenerator().selectionChanged()
     onSelectTab(["id": ids[index]])
   }
 

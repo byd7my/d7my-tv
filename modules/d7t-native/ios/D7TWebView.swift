@@ -97,6 +97,10 @@ final class D7TWebView: ExpoView, WKURLSchemeHandler {
       self?.emit("ota", json: "{\"state\":\"ready\",\"version\":\"\(version)\"}")
     }
     D7TOta.shared.check(force: true)
+    // Dynamic Type: tell the page how much larger (or smaller) the person wants text.
+    NotificationCenter.default.addObserver(forName: UIContentSizeCategory.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
+      self?.emit("textScale", json: String(D7TWebView.currentTextScale()))
+    }
     NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { _ in
       D7TOta.shared.check()
     }
@@ -105,6 +109,12 @@ final class D7TWebView: ExpoView, WKURLSchemeHandler {
   override func layoutSubviews() {
     super.layoutSubviews()
     webView.frame = bounds
+  }
+
+  /// 1.0 at the default text size; capped at 1.25 so the layouts keep fitting.
+  static func currentTextScale() -> Double {
+    let scaled = Double(UIFontMetrics.default.scaledValue(for: 100))
+    return min(1.25, max(0.9, scaled / 100.0))
   }
 
   // MARK: - Bridge (page -> phone)
@@ -149,6 +159,19 @@ final class D7TWebView: ExpoView, WKURLSchemeHandler {
       D7TSheetPresenter.present(args) { [weak self] picked in
         self?.resolve(id, ok: true, value: picked ?? NSNull())
       }
+    case "ui.haptic":
+      // Light system feedback for toggles, favourites and picks ("selection" | "light" | "success").
+      let style = args["style"] as? String ?? "selection"
+      DispatchQueue.main.async {
+        switch style {
+        case "success": UINotificationFeedbackGenerator().notificationOccurred(.success)
+        case "light": UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        default: UISelectionFeedbackGenerator().selectionChanged()
+        }
+      }
+      resolve(id, ok: true, value: true)
+    case "ui.textScale":
+      resolve(id, ok: true, value: D7TWebView.currentTextScale())
     case "tempDir":
       resolve(id, ok: true, value: NSTemporaryDirectory())
     default:
