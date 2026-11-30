@@ -3205,10 +3205,10 @@ index 0000000..404e926
 +}
 diff --git a/apps/web/src/_ios-nav.scss b/apps/web/src/_ios-nav.scss
 new file mode 100644
-index 0000000..f89995d
+index 0000000..997342a
 --- /dev/null
 +++ b/apps/web/src/_ios-nav.scss
-@@ -0,0 +1,204 @@
+@@ -0,0 +1,205 @@
 +// Phone design tokens and the smart bottom navigation (see app/ios/ios-smart-nav.ts).
 +//
 +// Tokens are CSS custom properties so the rules below (and new components) share one scale.
@@ -3380,7 +3380,8 @@ index 0000000..f89995d
 +    }
 +
 +    // The strip behind the status bar carries the same shade, so the page does not start under a black band.
-+    html.d7t-ios.d7t-ios body {
++    // (Not on a page with a player: the video is drawn behind the page, which must stay see-through there.)
++    html.d7t-ios.d7t-ios body:not(:has(.embedded-mpv-player__viewport)) {
 +        background: linear-gradient(180deg, var(--d7t-ambient) 0, #000 140px) no-repeat, #000 !important;
 +    }
 +
@@ -3415,7 +3416,7 @@ index 0000000..f89995d
 +}
 diff --git a/apps/web/src/_ios-polish.scss b/apps/web/src/_ios-polish.scss
 new file mode 100644
-index 0000000..e0df900
+index 0000000..5863887
 --- /dev/null
 +++ b/apps/web/src/_ios-polish.scss
 @@ -0,0 +1,828 @@
@@ -3450,6 +3451,7 @@ index 0000000..e0df900
 +    }
 +
 +    // ── Touch targets: every control answers a 44 × 44 pt hit area (visual size unchanged) ───────
++    // (The Audio pill is absolutely positioned by the player layout, which already anchors its hit area.)
 +    html.d7t-ios.d7t-ios body :is(
 +            .ios-browse__genre,
 +            .ios-browse__source-pill,
@@ -3458,7 +3460,6 @@ index 0000000..e0df900
 +            .season-tabs__pill,
 +            .episode-item__action,
 +            .settings-stepper__button,
-+            .player-controls__audio-pill,
 +            [player-controls-settings-button],
 +            .ios-search__scope,
 +            .ios-pill,
@@ -15113,10 +15114,10 @@ index 0000000..e8cf417
 +</div>
 diff --git a/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.scss b/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.scss
 new file mode 100644
-index 0000000..506bb06
+index 0000000..15ea408
 --- /dev/null
 +++ b/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.scss
-@@ -0,0 +1,605 @@
+@@ -0,0 +1,608 @@
 +:host {
 +    display: block;
 +    height: 100%;
@@ -15623,6 +15624,9 @@ index 0000000..506bb06
 +    height: 100%;
 +    object-fit: cover;
 +    object-position: 50% 28%;
++    // The older blurred-backdrop rule above also matches; the Discover hero shows the artwork sharp.
++    filter: none;
++    opacity: 1;
 +}
 +
 +.ios-browse__hero-shade {
@@ -19808,6 +19812,24 @@ index de5a577..4824f08 100644
              return;
          }
          const context = this.splitAudio.context();
+diff --git a/libs/ui/playback/src/lib/player-controls/controls-surface.ts b/libs/ui/playback/src/lib/player-controls/controls-surface.ts
+index d70170f..5ea4a02 100644
+--- a/libs/ui/playback/src/lib/player-controls/controls-surface.ts
++++ b/libs/ui/playback/src/lib/player-controls/controls-surface.ts
+@@ -272,7 +272,12 @@ export class ControlsSurface {
+     }
+ 
+     private onClick(event: MouseEvent): void {
+-        const touch = this.wasTouchInteraction(event);
++        // The phone app has no mouse: whatever the web view reports as the pointer type, a tap on the
++        // picture only shows or hides the controls and never toggles playback (only the pause button does).
++        const touch =
++            this.wasTouchInteraction(event) ||
++            (typeof window !== 'undefined' &&
++                !!(window as unknown as { d7tNative?: unknown }).d7tNative);
+         // Capture before revealing: a touch tap's semantics depend on whether
+         // the controls were visible when the tap landed.
+         const controlsWereVisible = this.handlers.controlsVisible?.() ?? true;
 diff --git a/libs/ui/playback/src/lib/player-controls/player-controls.component.html b/libs/ui/playback/src/lib/player-controls/player-controls.component.html
 index 404e318..4ef9755 100644
 --- a/libs/ui/playback/src/lib/player-controls/player-controls.component.html
