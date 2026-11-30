@@ -1,9 +1,9 @@
 diff --git a/apps/web/src/_ios-compact.scss b/apps/web/src/_ios-compact.scss
 new file mode 100644
-index 0000000..a005773
+index 0000000..e7df2b5
 --- /dev/null
 +++ b/apps/web/src/_ios-compact.scss
-@@ -0,0 +1,395 @@
+@@ -0,0 +1,409 @@
 +// Phone: compact audio / stream-info panels (same look as the approved mocks, smaller and practical).
 +// Loaded last, so these win over the earlier mock/lume sizing without touching their colours or radii.
 +// Sizes: rows 44 pt (touch minimum), body text 14 pt, labels 10-12 pt, primary button 46 pt.
@@ -398,6 +398,20 @@ index 0000000..a005773
 +    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__stats-popover { box-sizing: border-box !important; max-height: min(74dvh, 290px) !important; overflow-y: auto !important; }
 +    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__stats-explain,
 +    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__stats-note { display: none !important; }
++}
++
++// A grab handle on the stream-info sheet (the audio sheet already has one); both can be dragged taller or shorter.
++@media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
++    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__stats-popover::before {
++        content: '';
++        display: block;
++        width: 38px;
++        height: 5px;
++        margin: 0 auto 8px;
++        border-radius: 3px;
++        background: rgba(255, 255, 255, 0.28);
++    }
++    html.d7t-ios.d7t-ios.d7t-ios body .split-audio__scopes { flex-wrap: nowrap !important; }
 +}
 diff --git a/apps/web/src/_ios-lume.scss b/apps/web/src/_ios-lume.scss
 new file mode 100644
@@ -9965,6 +9979,115 @@ index 0000000..6dd5c4b
 +        delete html.dataset['d7tNav'];
 +    });
 +}
+diff --git a/apps/web/src/app/ios/ios-sheet-resize.ts b/apps/web/src/app/ios/ios-sheet-resize.ts
+new file mode 100644
+index 0000000..393b1c6
+--- /dev/null
++++ b/apps/web/src/app/ios/ios-sheet-resize.ts
+@@ -0,0 +1,103 @@
++/**
++ * Phone only: every pull-up sheet (audio, stream info, More) can be made taller or shorter by
++ * dragging its top edge (the little handle). Works with a finger and with a mouse.
++ */
++interface SheetKind {
++    selector: string;
++    /** Height of the grab band at the top edge, px. */
++    band: number;
++}
++
++const SHEETS: readonly SheetKind[] = [
++    { selector: '.split-audio', band: 26 },
++    { selector: '.player-controls__stats-popover', band: 30 },
++    { selector: '.d7m-sheet', band: 30 },
++];
++const INTERACTIVE = 'button, input, select, textarea, a, [role="tab"], [role="switch"]';
++const MIN_HEIGHT = 190;
++
++interface Drag {
++    el: HTMLElement;
++    startY: number;
++    startHeight: number;
++    /** -1: the sheet hangs from the bottom edge (dragging up makes it taller); +1: from the top. */
++    sign: 1 | -1;
++}
++
++export function installSheetResize(): void {
++    if (typeof window === 'undefined') return;
++    if (!(window as unknown as { d7tNative?: unknown }).d7tNative) return;
++    let drag: Drag | null = null;
++
++    const find = (target: EventTarget | null, y: number): HTMLElement | null => {
++        if (!(target instanceof Element) || target.closest(INTERACTIVE)) return null;
++        for (const sheet of SHEETS) {
++            const el = target.closest<HTMLElement>(sheet.selector);
++            if (!el) continue;
++            const top = el.getBoundingClientRect().top;
++            if (y >= top - 6 && y - top <= sheet.band) return el;
++        }
++        return null;
++    };
++
++    const begin = (el: HTMLElement, y: number): void => {
++        const r = el.getBoundingClientRect();
++        const bottomGap = window.innerHeight - r.bottom;
++        drag = {
++            el,
++            startY: y,
++            startHeight: r.height,
++            sign: bottomGap <= r.top + 2 ? -1 : 1,
++        };
++    };
++
++    const move = (y: number): void => {
++        if (!drag) return;
++        const landscape = window.innerWidth > window.innerHeight;
++        const max = window.innerHeight - (landscape ? 16 : 64);
++        const height = Math.round(
++            Math.min(max, Math.max(MIN_HEIGHT, drag.startHeight + drag.sign * (y - drag.startY)))
++        );
++        drag.el.style.setProperty('height', `${height}px`, 'important');
++        drag.el.style.setProperty('max-height', `${height}px`, 'important');
++        drag.el.style.setProperty('overflow-y', 'auto', 'important');
++    };
++
++    document.addEventListener(
++        'touchstart',
++        (event) => {
++            const t = event.touches[0];
++            const el = t ? find(event.target, t.clientY) : null;
++            if (!el || !t) return;
++            begin(el, t.clientY);
++            event.preventDefault();
++        },
++        { passive: false, capture: true }
++    );
++    document.addEventListener(
++        'touchmove',
++        (event) => {
++            const t = event.touches[0];
++            if (!drag || !t) return;
++            move(t.clientY);
++            event.preventDefault();
++        },
++        { passive: false, capture: true }
++    );
++    const end = (): void => {
++        drag = null;
++    };
++    document.addEventListener('touchend', end, true);
++    document.addEventListener('touchcancel', end, true);
++
++    document.addEventListener(
++        'mousedown',
++        (event) => {
++            const el = find(event.target, event.clientY);
++            if (el) begin(el, event.clientY);
++        },
++        true
++    );
++    document.addEventListener('mousemove', (event) => move(event.clientY), true);
++    document.addEventListener('mouseup', end, true);
++}
 diff --git a/apps/web/src/app/ios/ios-smart-nav.ts b/apps/web/src/app/ios/ios-smart-nav.ts
 new file mode 100644
 index 0000000..b5e856a
@@ -14517,10 +14640,10 @@ index 4314d5c..06063d8 100644
              http-equiv="Content-Security-Policy"
              content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src https://www.youtube-nocookie.com; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' http: https: file: data: blob:; font-src 'self' data:; media-src 'self' http: https: file: data: blob:; connect-src 'self' http: https: ws: wss: blob: data:; worker-src 'self' blob:"
 diff --git a/apps/web/src/main.ts b/apps/web/src/main.ts
-index 4802425..9efc258 100644
+index 4802425..bfd9205 100644
 --- a/apps/web/src/main.ts
 +++ b/apps/web/src/main.ts
-@@ -5,6 +5,20 @@ import { AppComponent } from './app/app.component';
+@@ -5,6 +5,22 @@ import { AppComponent } from './app/app.component';
  import { appConfig, getInitialLanguage } from './app/app.config';
  import { prepareSourceConnection } from '@iptvnator/services/source-sync/connection';
  import { preparePlayerLoading } from './player-loading-rollback';
@@ -14529,6 +14652,7 @@ index 4802425..9efc258 100644
 +import { installIosNativeTabs } from './app/ios/ios-native-tabs';
 +import { installIosLongPress } from './app/ios/ios-touch';
 +import { installIosFeel } from './app/ios/ios-feel';
++import { installSheetResize } from './app/ios/ios-sheet-resize';
 +import { installIosSmartNav } from './app/ios/ios-smart-nav';
 +
 +// iPhone app only: real mpv players behind the page (no-op everywhere else).
@@ -14537,6 +14661,7 @@ index 4802425..9efc258 100644
 +installIosNativeTabs();
 +installIosLongPress();
 +installIosFeel();
++installSheetResize();
 +installIosSmartNav();
  
  const restoredHref = resolveRestoredRendererRoute(
@@ -15182,10 +15307,10 @@ index ea495cc..470783a 100644
  export * from './split-audio-source.service';
 diff --git a/libs/portal/xtream/data-access/src/lib/services/split-audio-catalog.service.ts b/libs/portal/xtream/data-access/src/lib/services/split-audio-catalog.service.ts
 new file mode 100644
-index 0000000..2c38f0b
+index 0000000..53dd3ea
 --- /dev/null
 +++ b/libs/portal/xtream/data-access/src/lib/services/split-audio-catalog.service.ts
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,180 @@
 +import { inject, Injectable, signal } from '@angular/core';
 +import { firstValueFrom } from 'rxjs';
 +import {
@@ -15228,6 +15353,7 @@ index 0000000..2c38f0b
 +    private readonly isLoading = signal(false);
 +    private readonly failedCount = signal(0);
 +    private readonly failedNames = signal<readonly string[]>([]);
++    private readonly subs = signal<readonly { id: string; title: string }[]>([]);
 +    private loadedAt = 0;
 +    private running: Promise<void> | null = null;
 +
@@ -15255,6 +15381,10 @@ index 0000000..2c38f0b
 +
 +    failedTitles(): readonly string[] {
 +        return this.failedNames();
++    }
++
++    subscriptions(): readonly { id: string; title: string }[] {
++        return this.subs();
 +    }
 +
 +    /** Tries again only for what failed: a provider that was busy streaming often answers a moment later. */
@@ -15285,6 +15415,7 @@ index 0000000..2c38f0b
 +            const everything = (
 +                await firstValueFrom(this.playlists.getAllPlaylists())
 +            ).filter(isXtreamSubscription);
++            this.subs.set(everything.map((p) => ({ id: p._id, title: p.title })));
 +            const playlists = onlyFailed
 +                ? everything.filter((p) => previouslyFailed.has(p.title))
 +                : everything;
@@ -19456,10 +19587,10 @@ index 2d547dc..0c16ccb 100644
                      return;
                  }
 diff --git a/libs/services/src/lib/split-audio.service.ts b/libs/services/src/lib/split-audio.service.ts
-index 33e3bd5..489c7fe 100644
+index 33e3bd5..8e5b8cd 100644
 --- a/libs/services/src/lib/split-audio.service.ts
 +++ b/libs/services/src/lib/split-audio.service.ts
-@@ -59,6 +59,32 @@ export interface SplitAudioSourceOption {
+@@ -59,6 +59,34 @@ export interface SplitAudioSourceOption {
      readonly title: string;
  }
  
@@ -19483,6 +19614,8 @@ index 33e3bd5..489c7fe 100644
 +    failed(): number;
 +    /** Names of the subscriptions that could not be loaded (empty when all loaded). */
 +    failedTitles?(): readonly string[];
++    /** Every saved subscription, known as soon as loading starts (before its channels arrive). */
++    subscriptions?(): readonly { id: string; title: string }[];
 +    /** Starts (or refreshes) loading every subscription; cheap when cached. */
 +    ensureLoaded(): void;
 +    /** Loads the subscriptions that failed again (the ones that loaded are kept). */
@@ -19492,7 +19625,7 @@ index 33e3bd5..489c7fe 100644
  /** Progress of loading the chosen sound subscription's channel list. */
  export type SplitAudioSourceStatus = 'idle' | 'loading' | 'ready' | 'error';
  
-@@ -77,6 +103,8 @@ export class SplitAudioService {
+@@ -77,6 +105,8 @@ export class SplitAudioService {
       * control bar can offer "audio from another channel" for it.
       */
      readonly context = signal<SplitAudioContext | null>(null);
@@ -20162,7 +20295,7 @@ index 8b40b03..321c7d5 100644
  
      private notAvailableMessage(): string {
 diff --git a/libs/ui/playback/src/lib/player-controls/controls-split-audio.ts b/libs/ui/playback/src/lib/player-controls/controls-split-audio.ts
-index de5a577..4824f08 100644
+index de5a577..8e95d23 100644
 --- a/libs/ui/playback/src/lib/player-controls/controls-split-audio.ts
 +++ b/libs/ui/playback/src/lib/player-controls/controls-split-audio.ts
 @@ -1,3 +1,4 @@
@@ -20170,7 +20303,7 @@ index de5a577..4824f08 100644
  import {
      computed,
      DestroyRef,
-@@ -84,14 +85,38 @@ export class ControlsSplitAudio {
+@@ -84,14 +85,42 @@ export class ControlsSplitAudio {
       * is still working out what it plays. Other players need the channel list.
       */
      readonly available = computed(() => {
@@ -20205,13 +20338,17 @@ index de5a577..4824f08 100644
 +    retryCatalog(): void {
 +        this.splitAudio.catalog()?.retry?.();
 +    }
++    /** Every saved subscription (named before its channels have loaded). */
++    readonly catalogSubscriptions = computed(() =>
++        this.panelOpen() ? (this.splitAudio.catalog()?.subscriptions?.() ?? []) : []
++    );
 +    /** Channels of all subscriptions; built only while the panel is open. */
 +    readonly catalogChannels = computed(() =>
 +        this.panelOpen() ? (this.splitAudio.catalog()?.channels() ?? []) : []
      );
  
      /** The channels audio can come from. Built only while the panel is open. */
-@@ -154,6 +179,10 @@ export class ControlsSplitAudio {
+@@ -154,6 +183,10 @@ export class ControlsSplitAudio {
      readonly videoUrl = computed(
          () => this.splitAudio.context()?.video.url ?? ''
      );
@@ -20222,7 +20359,7 @@ index de5a577..4824f08 100644
  
      /**
       * Two-session audio: the sound plays in a hidden session, so the sync
-@@ -174,7 +203,7 @@ export class ControlsSplitAudio {
+@@ -174,7 +207,7 @@ export class ControlsSplitAudio {
       * picture and of the audio channel and suggests the delay.
       */
      readonly sync = new AudioSyncController({
@@ -20231,7 +20368,7 @@ index de5a577..4824f08 100644
          audio: this.activeAudio,
          videoUrl: this.videoUrl,
          setDelay: (seconds) => this.setDelay(seconds),
-@@ -234,7 +263,10 @@ export class ControlsSplitAudio {
+@@ -234,7 +267,10 @@ export class ControlsSplitAudio {
      open(): void {
          if (this.usesPanel()) {
              this.panelOpen.update((open) => !open);
@@ -20297,7 +20434,7 @@ index 4ee3dc1..bf79bf2 100644
      private readonly translate = inject(TranslateService);
      readonly controller = input.required<PlayerController>();
 diff --git a/libs/ui/playback/src/lib/player-controls/split-audio-panel/split-audio-panel.component.html b/libs/ui/playback/src/lib/player-controls/split-audio-panel/split-audio-panel.component.html
-index 688a3ed..37667ac 100644
+index 688a3ed..4494bc3 100644
 --- a/libs/ui/playback/src/lib/player-controls/split-audio-panel/split-audio-panel.component.html
 +++ b/libs/ui/playback/src/lib/player-controls/split-audio-panel/split-audio-panel.component.html
 @@ -1,5 +1,7 @@
@@ -20353,12 +20490,12 @@ index 688a3ed..37667ac 100644
          <label class="split-audio__source">
              <span>{{ 'CHANNELS.SPLIT_AUDIO.SOURCE_LABEL' | translate }}</span>
              <select
-@@ -93,6 +131,41 @@
+@@ -93,6 +131,64 @@
          </p>
      }
  
 +    <div class="split-audio__browse">
-+    @if (controls().hasCatalog() && scopes().length > 0) {
++    @if (controls().hasCatalog()) {
 +        <div
 +            class="split-audio__scopes"
 +            role="tablist"
@@ -20376,6 +20513,17 @@ index 688a3ed..37667ac 100644
 +            >
 +                Favorites
 +            </button>
++            <button
++                type="button"
++                role="tab"
++                class="split-audio__scope"
++                data-test-id="split-audio-scope-all"
++                [class.split-audio__scope--on]="scope() === 'all'"
++                [attr.aria-selected]="scope() === 'all'"
++                (click)="setScope('all')"
++            >
++                All
++            </button>
 +            @for (entry of scopes(); track entry.id) {
 +                <button
 +                    type="button"
@@ -20386,16 +20534,28 @@ index 688a3ed..37667ac 100644
 +                    [attr.aria-selected]="scope() === entry.id"
 +                    (click)="setScope(entry.id)"
 +                >
-+                    {{ entry.title }}
++                    {{ entry.title }}@if (scopeState(entry) === 'loading') { … } @else if (scopeState(entry) === 'failed') { !}
 +                </button>
 +            }
 +        </div>
++        @if (pickedScope(); as picked) {
++            @if (picked.state === 'loading') {
++                <p class="split-audio__hints" role="status" data-test-id="split-audio-scope-loading">
++                    Loading {{ picked.title }}…
++                </p>
++            } @else if (picked.state === 'failed') {
++                <p class="split-audio__error split-audio__failed" role="status" data-test-id="split-audio-scope-failed">
++                    <span>Could not load {{ picked.title }}.</span>
++                    <button type="button" class="split-audio__retry" (click)="controls().retryCatalog()">Retry</button>
++                </p>
++            }
++        }
 +    }
 +
      @if (searching()) {
          <input
              #searchInput
-@@ -108,6 +181,19 @@
+@@ -108,6 +204,19 @@
          />
      }
  
@@ -20415,7 +20575,7 @@ index 688a3ed..37667ac 100644
      @if (!controls().hasChannelList()) {
          <p
              class="split-audio__error"
-@@ -142,6 +228,9 @@
+@@ -142,6 +251,9 @@
                          >
                      }
                      <span class="split-audio__name">{{ channel.name }}</span>
@@ -20425,7 +20585,7 @@ index 688a3ed..37667ac 100644
                  </button>
                  @if (controls().canCheck()) {
                      @if (checkOf(channel); as check) {
-@@ -221,8 +310,10 @@
+@@ -221,8 +333,10 @@
              </li>
          }
      </ul>
@@ -20436,7 +20596,7 @@ index 688a3ed..37667ac 100644
          <div class="split-audio__divider"></div>
  
          @if (controls().splitActive()) {
-@@ -322,5 +413,6 @@
+@@ -322,5 +436,6 @@
                  {{ 'CHANNELS.SPLIT_AUDIO.BACK_TO_ORIGINAL' | translate }}
              </button>
          </div>
@@ -20588,7 +20748,7 @@ index a1ac048..54c501a 100644
 +    display: none;
 +}
 diff --git a/libs/ui/playback/src/lib/player-controls/split-audio-panel/split-audio-panel.component.ts b/libs/ui/playback/src/lib/player-controls/split-audio-panel/split-audio-panel.component.ts
-index 1ab7542..1ad5d12 100644
+index 1ab7542..5b14806 100644
 --- a/libs/ui/playback/src/lib/player-controls/split-audio-panel/split-audio-panel.component.ts
 +++ b/libs/ui/playback/src/lib/player-controls/split-audio-panel/split-audio-panel.component.ts
 @@ -2,10 +2,12 @@ import {
@@ -20604,16 +20764,18 @@ index 1ab7542..1ad5d12 100644
      viewChild,
  } from '@angular/core';
  import { MatIconModule } from '@angular/material/icon';
-@@ -16,6 +18,8 @@ import { SplitSyncSectionComponent } from './split-sync-section.component';
+@@ -16,6 +18,10 @@ import { SplitSyncSectionComponent } from './split-sync-section.component';
  
  /** Search results beyond this are cut: refine the search instead of scrolling. */
  const MAX_SEARCH_RESULTS = 40;
 +/** Channels listed when a subscription is opened without a search. */
 +const MAX_BROWSE_ROWS = 80;
++/** A channel of the page's own list that no loaded subscription claims: the picture's own subscription. */
++const MAIN_SOURCE = 'Main subscription';
  const DELAY_STEPS = [0.5, 1, 5, 10] as const;
  
  /**
-@@ -49,13 +53,112 @@ export class SplitAudioPanelComponent {
+@@ -49,13 +55,131 @@ export class SplitAudioPanelComponent {
  
      protected readonly active = computed(() => this.controls().activeAudio());
  
@@ -20651,6 +20813,10 @@ index 1ab7542..1ad5d12 100644
 +    /** Subscriptions whose channels the app has loaded (iPhone app: every saved subscription). */
 +    protected readonly scopes = computed(() => {
 +        const seen = new Map<string, { id: string; title: string; count: number }>();
++        // Every saved subscription is a choice from the start, loaded or not.
++        for (const sub of this.controls().catalogSubscriptions()) {
++            seen.set(sub.id, { id: sub.id, title: sub.title, count: 0 });
++        }
 +        for (const channel of this.controls().catalogChannels()) {
 +            const entry = seen.get(channel.sourceId);
 +            if (entry) entry.count++;
@@ -20663,6 +20829,20 @@ index 1ab7542..1ad5d12 100644
 +            }
 +        }
 +        return [...seen.values()];
++    });
++
++    /** 'ready' once its channels are here, 'failed' / 'loading' before that. */
++    protected scopeState(entry: { title: string; count: number }): 'ready' | 'loading' | 'failed' {
++        if (entry.count > 0) return 'ready';
++        if (this.controls().catalogFailedTitles().includes(entry.title)) return 'failed';
++        return this.controls().catalogLoading() ? 'loading' : 'ready';
++    }
++
++    /** The subscription the list is showing, when one is picked. */
++    protected readonly pickedScope = computed(() => {
++        const id = this.scope();
++        const entry = this.scopes().find((e) => e.id === id);
++        return entry ? { ...entry, state: this.scopeState(entry) } : null;
 +    });
 +
 +    private readonly userScope = signal<string | null>(null);
@@ -20694,7 +20874,7 @@ index 1ab7542..1ad5d12 100644
 +    protected readonly audioName = computed(() => this.active()?.title ?? '');
 +    protected readonly audioSource = computed(() => {
 +        const url = this.active()?.streamUrl;
-+        return url ? (this.sourceByUrl().get(url) ?? '') : '';
++        return url ? (this.sourceByUrl().get(url) ?? MAIN_SOURCE) : '';
 +    });
 +
 +    protected setScope(id: string): void {
@@ -20718,7 +20898,8 @@ index 1ab7542..1ad5d12 100644
 +            (channel) => channel.url !== videoUrl
 +        );
 +        const scope = this.scope();
-+        const inScope = scope !== 'favorites' && controls.hasCatalog();
++        const inScope =
++            scope !== 'favorites' && scope !== 'all' && controls.hasCatalog();
 +        if (inScope) {
 +            channels = channels.filter(
 +                (channel) =>
@@ -20730,15 +20911,17 @@ index 1ab7542..1ad5d12 100644
          const needle = foldSearchText(this.query().trim());
          let rows: Channel[];
          if (needle) {
-@@ -68,6 +171,7 @@ export class SplitAudioPanelComponent {
+@@ -68,6 +192,9 @@ export class SplitAudioPanelComponent {
              }
              return rows;
          }
-+        if (inScope) return channels.slice(0, MAX_BROWSE_ROWS);
++        if (inScope || (scope === 'all' && controls.hasCatalog())) {
++            return channels.slice(0, MAX_BROWSE_ROWS);
++        }
          rows = channels.filter((channel) => controls.isFavorite(channel));
          // The channel in use stays on top even when it is not a favorite.
          const activeUrl = this.active()?.streamUrl;
-@@ -78,6 +182,14 @@ export class SplitAudioPanelComponent {
+@@ -78,6 +205,14 @@ export class SplitAudioPanelComponent {
          return rows;
      });
  
@@ -20753,7 +20936,7 @@ index 1ab7542..1ad5d12 100644
      protected readonly isSearchMode = computed(
          () => this.query().trim().length > 0
      );
-@@ -87,6 +199,22 @@ export class SplitAudioPanelComponent {
+@@ -87,6 +222,22 @@ export class SplitAudioPanelComponent {
          return `${delay > 0 ? '+' : ''}${delay}`;
      });
  
@@ -20762,7 +20945,7 @@ index 1ab7542..1ad5d12 100644
 +        const own = (channel as { sourceTitle?: string }).sourceTitle;
 +        if (own) return own;
 +        // A channel of the page's own list: name its subscription too (same stream URL).
-+        return this.sourceByUrl().get(channel.url) ?? '';
++        return this.sourceByUrl().get(channel.url) ?? MAIN_SOURCE;
 +    }
 +
 +    private readonly sourceByUrl = computed(() => {
