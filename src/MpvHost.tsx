@@ -95,6 +95,15 @@ export const MpvHost = forwardRef<MpvHostHandle, Props>(function MpvHost({ emit 
             };
             setSessions((list) => [...list.filter((s) => s.id !== a.sid), session]);
             const view = await withView(a.sid);
+            // Pictures for the clock reader come from the decoded frame in memory (never a GPU read-back,
+            // which stalls the picture and fails on some decoders).
+            await view.setPropertyString('screenshot-sw', 'yes').catch(() => undefined);
+            if (session.hidden) {
+              // The sound channel's own player is never shown: no video output at all (nothing to draw into a
+              // 2 x 2 surface, no second GPU pipeline), frames decoded to memory so its clock can still be read.
+              await view.setPropertyString('vo', 'null').catch(() => undefined);
+              await view.setPropertyString('hwdec', 'videotoolbox-copy').catch(() => undefined);
+            }
             await applyOptions(view, a.options);
             return true;
           }
@@ -207,6 +216,10 @@ export const MpvHost = forwardRef<MpvHostHandle, Props>(function MpvHost({ emit 
             try {
               const info = (await within(view.getMediaInfo(), 2000)) as Record<string, unknown>;
               detail = ` [${String(info.d7tLastError ?? '')} | hwdec=${String(info.hwdecCurrent ?? '')} | ${String(info.width ?? 0)}x${String(info.height ?? 0)}]`;
+              if (!Number(info.width)) {
+                // No picture is decoded in this player at all: the stream is still loading, failed, or has no video.
+                detail = ' [no picture yet: the channel is still loading, failed to load, or has no video]';
+              }
               if (!shotCopyTried.current.has(a.sid) && !String(info.hwdecCurrent ?? '').includes('copy')) {
                 // Zero-copy hardware frames cannot be read back by some mpv builds: decode with copy once.
                 shotCopyTried.current.add(a.sid);
@@ -245,7 +258,7 @@ export const MpvHost = forwardRef<MpvHostHandle, Props>(function MpvHost({ emit 
             paused={s.paused}
             speed={s.speed}
             volume={s.volume}
-            hwdec="videotoolbox"
+            hwdec={s.hidden ? 'videotoolbox-copy' : 'videotoolbox'}
             onLoad={(e) => emit({ sid: s.id, type: 'load', ...e.nativeEvent })}
             onProgress={(e) => emit({ sid: s.id, type: 'progress', ...e.nativeEvent })}
             onPlaybackStateChange={(e) => emit({ sid: s.id, type: 'state', ...e.nativeEvent })}

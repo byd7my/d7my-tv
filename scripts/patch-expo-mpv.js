@@ -149,6 +149,42 @@ if (!src.includes('d7tKeepProgressWhenPaused')) {
   changed = true;
 }
 
+// Fifth patch: say WHY a stream failed. The end-of-file error alone is "loading failed (code -13)";
+// mpv's own error lines just before it ("HTTP error 403", "Connection refused", "Invalid data") are the
+// real reason, so keep the last few and append them to the message the page shows.
+if (!src.includes('d7tRecent')) {
+  const stored = '  var d7tLastError: String = ""\n';
+  const logHook = '              self.log("[\\(prefix)] [\\(level)] \\(logText)")\n';
+  const endHook = '            self.log("EVENT: end-file reason=\\(endFile.reason) error=\\(endFile.error)")\n';
+  const msgHook = '                let msg = "Playback error: \\(errStr) (code \\(endFile.error))"\n';
+  const startHook = '          self.log("EVENT: start-file")\n';
+  for (const anchor of [stored, logHook, endHook, msgHook, startHook]) {
+    if (!src.includes(anchor)) {
+      console.error('expo-mpv patch 5: anchor not found: ' + anchor.trim());
+      process.exit(1);
+    }
+  }
+  src = src.replace(stored, stored + '  var d7tRecent: [String] = []\n');
+  src = src.replace(
+    logHook,
+    logHook +
+      '              if level == "error" || level == "fatal" || level == "warn" {\n' +
+      '                self.d7tRecent.append(String("\\(prefix): \\(logText)".prefix(140)))\n' +
+      '                if self.d7tRecent.count > 8 { self.d7tRecent.removeFirst() }\n' +
+      '              }\n'
+  );
+  src = src.replace(
+    endHook,
+    endHook + '            let d7tRecentText = self.d7tRecent.suffix(3).joined(separator: " | ")\n'
+  );
+  src = src.replace(startHook, startHook + '          self.d7tRecent.removeAll()\n');
+  src = src.replace(
+    msgHook,
+    '                let msg = "Playback error: \\(errStr) (code \\(endFile.error))" + (d7tRecentText.isEmpty ? "" : " [" + d7tRecentText + "]")\n'
+  );
+  changed = true;
+}
+
 if (changed) {
   fs.writeFileSync(file, src);
   console.log('expo-mpv patched');
