@@ -1,9 +1,9 @@
 diff --git a/apps/web/src/_ios-compact.scss b/apps/web/src/_ios-compact.scss
 new file mode 100644
-index 0000000..23a77ea
+index 0000000..a005773
 --- /dev/null
 +++ b/apps/web/src/_ios-compact.scss
-@@ -0,0 +1,353 @@
+@@ -0,0 +1,395 @@
 +// Phone: compact audio / stream-info panels (same look as the approved mocks, smaller and practical).
 +// Loaded last, so these win over the earlier mock/lume sizing without touching their colours or radii.
 +// Sizes: rows 44 pt (touch minimum), body text 14 pt, labels 10-12 pt, primary button 46 pt.
@@ -256,12 +256,12 @@ index 0000000..23a77ea
 +        inset: calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right))
 +            calc(6px + env(safe-area-inset-bottom)) auto !important;
 +        justify-content: flex-end !important;
-+        align-items: stretch !important;
++        align-items: center !important;
 +
 +        .split-audio {
 +            width: min(600px, calc(100vw - 96px)) !important;
-+            height: 100% !important;
-+            max-height: none !important;
++            height: min(74dvh, 290px) !important;
++            max-height: min(74dvh, 290px) !important;
 +            border-radius: 24px !important;
 +            border-bottom: 1px solid #2c2c31 !important;
 +            padding: 0 12px 10px !important;
@@ -280,6 +280,7 @@ index 0000000..23a77ea
 +    // A channel is picked: no list, so the sync card gets the whole (narrower) sheet.
 +    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__split-audio-panel .split-audio--compact {
 +        width: min(400px, calc(100vw - 96px)) !important;
++        height: auto !important;
 +        grid-template-columns: minmax(0, 1fr) !important;
 +    }
 +
@@ -356,6 +357,47 @@ index 0000000..23a77ea
 +    }
 +    html.d7t-ios.d7t-ios.d7t-ios body .sync__actions { gap: 6px !important; }
 +    html.d7t-ios.d7t-ios.d7t-ios body .sync__actions button { font-size: 0.82rem !important; white-space: normal; line-height: 1.15; }
++}
++
++// ── v30: smaller still. The sheets must never take over the screen ─────────────────────────────────
++@media (max-width: 640px) and (orientation: portrait) {
++    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__split-audio-panel .split-audio {
++        max-height: min(44dvh, 372px) !important;
++        padding-bottom: calc(6px + env(safe-area-inset-bottom)) !important;
++    }
++    html.d7t-ios.d7t-ios.d7t-ios body .split-audio__header { margin-top: 10px !important; }
++    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__stats-popover { box-sizing: border-box !important; }
++    html.d7t-ios.d7t-ios.d7t-ios body .split-audio__side { height: 58px !important; padding: 7px 10px 0 !important; }
++    html.d7t-ios.d7t-ios.d7t-ios body .split-audio__link { margin-top: 8px !important; }
++    html.d7t-ios.d7t-ios.d7t-ios body .sync-section__modes { height: 30px !important; }
++    html.d7t-ios.d7t-ios.d7t-ios body .sync-section__target-value { font-size: 28px !important; }
++    html.d7t-ios.d7t-ios.d7t-ios body .sync-section__target .sync-section__nudge {
++        width: 34px !important; height: 34px !important; min-width: 34px !important; max-width: 34px !important;
++    }
++    html.d7t-ios.d7t-ios.d7t-ios body .sync-section__start { height: 42px !important; font-size: 15px !important; }
++    html.d7t-ios.d7t-ios.d7t-ios body .sync-section__tool,
++    html.d7t-ios.d7t-ios.d7t-ios body .split-audio__save,
++    html.d7t-ios.d7t-ios.d7t-ios body .split-audio__original { height: 30px !important; font-size: 12.5px !important; }
++
++    // Stream info: short, scrolls inside, the long explanation is dropped on the phone.
++    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__stats-popover {
++        max-height: min(46dvh, 350px) !important;
++        overflow-y: auto !important;
++    }
++    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__stats-explain,
++    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__stats-note { display: none !important; }
++}
++
++// Full-screen portrait: the controls fill the whole screen, so the sync strip starts below the status bar.
++@media (max-width: 640px) and (orientation: portrait) {
++    html.d7t-ios.d7t-ios.d7t-has-fullscreen body .player-controls__sync-bar {
++        inset-block-start: calc(max(env(safe-area-inset-top, 0px), 54px) + 8px) !important;
++    }
++}
++@media (max-height: 480px) and (orientation: landscape) {
++    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__stats-popover { box-sizing: border-box !important; max-height: min(74dvh, 290px) !important; overflow-y: auto !important; }
++    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__stats-explain,
++    html.d7t-ios.d7t-ios.d7t-ios body .player-controls__stats-note { display: none !important; }
 +}
 diff --git a/apps/web/src/_ios-lume.scss b/apps/web/src/_ios-lume.scss
 new file mode 100644
@@ -11211,10 +11253,10 @@ index 0000000..3eabdb0
 +}
 diff --git a/apps/web/src/app/ios/split/embedded-mpv-split-audio.ts b/apps/web/src/app/ios/split/embedded-mpv-split-audio.ts
 new file mode 100644
-index 0000000..28fe9cb
+index 0000000..49b3971
 --- /dev/null
 +++ b/apps/web/src/app/ios/split/embedded-mpv-split-audio.ts
-@@ -0,0 +1,551 @@
+@@ -0,0 +1,580 @@
 +import type {
 +    EmbeddedMpvSplitAudioStatus,
 +    ResolvedPortalPlayback,
@@ -11645,6 +11687,7 @@ index 0000000..28fe9cb
 +        if (!id) return;
 +        const now = this.host.now();
 +        this.watchSound(id, now);
++        this.watchPicture(now);
 +        if (!this.autoOn || this.userPaused) return;
 +        if (this.syncMode === 'auto') this.run.tick();
 +        if (
@@ -11680,6 +11723,34 @@ index 0000000..28fe9cb
 +    }
 +
 +    // ------------------------------------------------------------ internals
++
++    private picture = { position: NaN, since: 0, step: 0 };
++
++    /**
++     * The picture must never sit still while it says "playing" (the sound goes on
++     * and the picture stops). First it is told to play again, then nudged; both are
++     * harmless on a healthy picture.
++     */
++    private watchPicture(now: number): void {
++        const snap = this.host.snapshot(this.mainId);
++        if (!snap || snap.status !== 'playing' || this.userPaused) {
++            this.picture = { position: NaN, since: now, step: 0 };
++            return;
++        }
++        if (!(Math.abs(snap.positionSeconds - this.picture.position) < 0.05)) {
++            this.picture = { position: snap.positionSeconds, since: now, step: 0 };
++            return;
++        }
++        const stuck = now - this.picture.since;
++        if (this.picture.step === 0 && stuck >= 4000) {
++            this.picture.step = 1;
++            this.host.hold(this.mainId, false);
++            this.host.setPaused(this.mainId, false);
++        } else if (this.picture.step === 1 && stuck >= 9000) {
++            this.picture.step = 2;
++            this.host.jump(this.mainId, 0.05);
++        }
++    }
 +
 +    private target(): number {
 +        return this.dBaseSeconds + this.trimSeconds;
