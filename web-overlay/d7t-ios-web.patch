@@ -3205,10 +3205,10 @@ index 0000000..404e926
 +}
 diff --git a/apps/web/src/_ios-nav.scss b/apps/web/src/_ios-nav.scss
 new file mode 100644
-index 0000000..f14f48d
+index 0000000..f89995d
 --- /dev/null
 +++ b/apps/web/src/_ios-nav.scss
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,204 @@
 +// Phone design tokens and the smart bottom navigation (see app/ios/ios-smart-nav.ts).
 +//
 +// Tokens are CSS custom properties so the rules below (and new components) share one scale.
@@ -3342,6 +3342,76 @@ index 0000000..f14f48d
 +html.d7t-ios.d7t-native-tabs app-workspace-shell-rail,
 +html.d7t-ios.d7t-native-tabs app-workspace-shell-rail * {
 +    pointer-events: none !important;
++}
++
++// ...except the "More" sheet and its scrim, which live inside the rail but must stay tappable
++// (the blanket rule above made every row in the sheet dead, Settings included).
++html.d7t-ios.d7t-native-tabs app-workspace-shell-rail .d7m-scrim,
++html.d7t-ios.d7t-native-tabs app-workspace-shell-rail .d7m-sheet,
++html.d7t-ios.d7t-native-tabs app-workspace-shell-rail .d7m-sheet * {
++    pointer-events: auto !important;
++}
++
++// ── Ambient tint: the page behind the rails takes a deep shade of the artwork on show ─────────────
++@property --d7t-ambient {
++    syntax: '<color>';
++    inherits: true;
++    initial-value: #000;
++}
++
++html.d7t-ios {
++    transition: --d7t-ambient 0.6s ease;
++}
++
++@media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
++    // Series / Movies (Discover-style) and Home: the shade fades into black well before the end of the page.
++    html.d7t-ios.d7t-ios body app-ios-browse {
++        background: linear-gradient(180deg, var(--d7t-ambient) 0, #000 760px) no-repeat !important;
++    }
++
++    // Home: the hero covers the top of the page, so the shade holds under it and fades after it.
++    html.d7t-ios.d7t-ios body lib-workspace-dashboard-rails {
++        background: linear-gradient(180deg, var(--d7t-ambient) 0, var(--d7t-ambient) 66svh, #000 calc(66svh + 380px)) no-repeat !important;
++    }
++
++    // The hero's own fallback gradient is dark navy: left in, it ends in a hard edge against the shade.
++    html.d7t-ios.d7t-ios body .hero[data-test-id='dashboard-hero'] {
++        background: none !important;
++    }
++
++    // The strip behind the status bar carries the same shade, so the page does not start under a black band.
++    html.d7t-ios.d7t-ios body {
++        background: linear-gradient(180deg, var(--d7t-ambient) 0, #000 140px) no-repeat, #000 !important;
++    }
++
++    // Section links: "See All ›" is quiet white with a chevron, like the reference (not a blue text link).
++    html.d7t-ios.d7t-ios body .ios-browse__head a,
++    html.d7t-ios.d7t-ios body [data-test-id='dashboard-page'] .rail__see-all {
++        display: inline-flex;
++        align-items: center;
++        gap: 2px;
++        color: rgba(255, 255, 255, 0.66) !important;
++        font-size: 15px;
++        font-weight: 600;
++    }
++
++    html.d7t-ios.d7t-ios body .ios-browse__head a::after {
++        content: '';
++        width: 16px;
++        height: 16px;
++        background: currentColor;
++        mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M9 6l6 6-6 6'/></svg>") center / contain no-repeat;
++        -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M9 6l6 6-6 6'/></svg>") center / contain no-repeat;
++    }
++
++    html.d7t-ios.d7t-ios body [data-test-id='dashboard-page'] .rail__see-all mat-icon {
++        display: inline-block !important;
++        width: 18px;
++        height: 18px;
++        font-size: 18px;
++        line-height: 18px;
++        margin: 0 0 0 -2px;
++    }
 +}
 diff --git a/apps/web/src/_ios-polish.scss b/apps/web/src/_ios-polish.scss
 new file mode 100644
@@ -15654,14 +15724,15 @@ index 0000000..506bb06
 +}
 diff --git a/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.ts b/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.ts
 new file mode 100644
-index 0000000..53be31c
+index 0000000..48e4d63
 --- /dev/null
 +++ b/libs/portal/xtream/feature/src/lib/ios-browse/ios-browse.component.ts
-@@ -0,0 +1,488 @@
+@@ -0,0 +1,497 @@
 +import {
 +    ChangeDetectionStrategy,
 +    Component,
 +    computed,
++    DestroyRef,
 +    effect,
 +    inject,
 +    signal,
@@ -15683,6 +15754,8 @@ index 0000000..53be31c
 +import {
 +    TmdbApiService,
 +    TmdbRuntimeService,
++    clearAmbient,
++    setAmbientFromImage,
 +    tmdbBackdropUrl,
 +    tmdbPosterUrl,
 +} from '@iptvnator/services';
@@ -16047,6 +16120,12 @@ index 0000000..53be31c
 +
 +    constructor() {
 +        effect(() => this.store.setSelectedContentType(this.type));
++        // The page takes a deep shade of the hero card on show.
++        effect(() => {
++            const card = this.featureCards()[this.featureIndex()];
++            void setAmbientFromImage(card?.image ?? null);
++        });
++        inject(DestroyRef).onDestroy(() => clearAmbient());
 +        void this.loadTrending();
 +    }
 +
@@ -18752,6 +18831,112 @@ index ec3b761..710b691 100644
                                  },
                                  {
                                      path: ':categoryId',
+diff --git a/libs/services/src/index.ts b/libs/services/src/index.ts
+index 292517a..945f995 100644
+--- a/libs/services/src/index.ts
++++ b/libs/services/src/index.ts
+@@ -40,3 +40,4 @@ export * from './lib/user-data-storage';
+ export * from './lib/server-storage-status.service';
+ export * from './lib/server-access-token';
+ export * from './lib/server-slow-start';
++export * from './lib/ios-ambient';
+diff --git a/libs/services/src/lib/ios-ambient.ts b/libs/services/src/lib/ios-ambient.ts
+new file mode 100644
+index 0000000..8116dc1
+--- /dev/null
++++ b/libs/services/src/lib/ios-ambient.ts
+@@ -0,0 +1,91 @@
++/**
++ * Ambient page tint (phone app): the page behind the rails takes a deep shade of the artwork on show,
++ * the way the reference app's Home and Discover do. `setAmbientFromImage` samples the lower part of the
++ * artwork (where the hero fades out), keeps its hue and pulls it down to a dark, calm shade, and
++ * publishes it as `--d7t-ambient` on <html>; the stylesheet paints the page with it.
++ * Best effort: an image the browser will not let us read (no CORS) simply leaves the page black.
++ */
++const cache = new Map<string, string | null>();
++let latest = 0;
++
++function shade(r: number, g: number, b: number): string {
++    const rn = r / 255;
++    const gn = g / 255;
++    const bn = b / 255;
++    const max = Math.max(rn, gn, bn);
++    const min = Math.min(rn, gn, bn);
++    const l = (max + min) / 2;
++    const d = max - min;
++    let h = 0;
++    let s = 0;
++    if (d > 0) {
++        s = d / (1 - Math.abs(2 * l - 1));
++        if (max === rn) h = ((gn - bn) / d) % 6;
++        else if (max === gn) h = (bn - rn) / d + 2;
++        else h = (rn - gn) / d + 4;
++        h = Math.round(h * 60);
++        if (h < 0) h += 360;
++    }
++    // Same hue, calm saturation, always dark so white text keeps its contrast.
++    const sat = Math.round(Math.min(Math.max(s, 0.2), 0.55) * 100);
++    return `hsl(${h} ${sat}% 14%)`;
++}
++
++function sample(url: string): Promise<string | null> {
++    return new Promise((resolve) => {
++        const img = new Image();
++        img.crossOrigin = 'anonymous';
++        img.decoding = 'async';
++        img.onload = () => {
++            try {
++                const w = 24;
++                const h = 24;
++                const canvas = document.createElement('canvas');
++                canvas.width = w;
++                canvas.height = h;
++                const ctx = canvas.getContext('2d', { willReadFrequently: true });
++                if (!ctx) return resolve(null);
++                ctx.drawImage(img, 0, 0, w, h);
++                // Lower 45%: that is the part the page continues from.
++                const data = ctx.getImageData(0, Math.floor(h * 0.55), w, h - Math.floor(h * 0.55)).data;
++                let r = 0;
++                let g = 0;
++                let b = 0;
++                let n = 0;
++                for (let i = 0; i < data.length; i += 4) {
++                    r += data[i];
++                    g += data[i + 1];
++                    b += data[i + 2];
++                    n++;
++                }
++                resolve(n ? shade(r / n, g / n, b / n) : null);
++            } catch {
++                resolve(null); // tainted canvas
++            }
++        };
++        img.onerror = () => resolve(null);
++        img.src = url;
++    });
++}
++
++/** Tints the page from this artwork; `null` (or an unreadable image) returns the page to black. */
++export async function setAmbientFromImage(url: string | null | undefined): Promise<void> {
++    const ticket = ++latest;
++    if (!url) {
++        document.documentElement.style.removeProperty('--d7t-ambient');
++        return;
++    }
++    let color = cache.get(url);
++    if (color === undefined) {
++        color = await sample(url);
++        cache.set(url, color);
++    }
++    if (ticket !== latest) return; // a newer image took over while this one loaded
++    if (color) document.documentElement.style.setProperty('--d7t-ambient', color);
++    else document.documentElement.style.removeProperty('--d7t-ambient');
++}
++
++export function clearAmbient(): void {
++    latest++;
++    document.documentElement.style.removeProperty('--d7t-ambient');
++}
 diff --git a/libs/services/src/lib/runtime-capabilities.service.ts b/libs/services/src/lib/runtime-capabilities.service.ts
 index 577b030..b1f4a18 100644
 --- a/libs/services/src/lib/runtime-capabilities.service.ts
@@ -20427,10 +20612,40 @@ index 221c433..bdbef46 100644
                          >
                              <mat-icon aria-hidden="true">{{
 diff --git a/libs/workspace/dashboard/feature/src/lib/rails/dashboard-hero.component.ts b/libs/workspace/dashboard/feature/src/lib/rails/dashboard-hero.component.ts
-index 96fd765..32cbfdd 100644
+index 96fd765..b2a087b 100644
 --- a/libs/workspace/dashboard/feature/src/lib/rails/dashboard-hero.component.ts
 +++ b/libs/workspace/dashboard/feature/src/lib/rails/dashboard-hero.component.ts
-@@ -164,6 +164,90 @@ export class DashboardHeroComponent {
+@@ -3,6 +3,7 @@ import {
+     Component,
+     computed,
+     DestroyRef,
++    effect,
+     inject,
+     linkedSignal,
+     signal,
+@@ -11,6 +12,7 @@ import { MatIcon } from '@angular/material/icon';
+ import { RouterLink } from '@angular/router';
+ import { TranslatePipe } from '@ngx-translate/core';
+ import { MetaChipComponent } from '@iptvnator/ui/components';
++import { clearAmbient, setAmbientFromImage } from '@iptvnator/services';
+ import { DashboardHeroSlidesPresenter } from './dashboard-hero-slides.presenter';
+ import { HERO_ROTATION_MS } from './dashboard-hero-slides.utils';
+ import type { DashboardHeroSlide } from './dashboard-hero.utils';
+@@ -108,6 +110,13 @@ export class DashboardHeroComponent {
+     );
+ 
+     constructor() {
++        // Phone: the page below the hero takes a deep shade of the artwork on show.
++        if (!!(window as unknown as { d7tNative?: unknown }).d7tNative) {
++            effect(() => {
++                void setAmbientFromImage(this.activeSlide()?.backdropUrl ?? null);
++            });
++            inject(DestroyRef).onDestroy(() => clearAmbient());
++        }
+         if (typeof document !== 'undefined') {
+             const onVisibility = () =>
+                 this.documentHidden.set(document.visibilityState === 'hidden');
+@@ -164,6 +173,90 @@ export class DashboardHeroComponent {
          this.hovered.set(hovered);
      }
  
