@@ -1,0 +1,1 @@
+import"./chunk-BynQ4ihV.js";import"./chunk-BlweRWcf.js";import{bn as ie}from"./chunk-BIeXdREN.js";function u(e,o,t=0){return new Promise(c=>{let r=()=>{ie(()=>e.isBusy(o,t))||(s(),c())},s=e.onRelease(r);r()})}export{u as waitForSourceIdle};
